@@ -1,4 +1,4 @@
-const VERSION = 'bento-mat6-v3';
+const VERSION = 'bento-mat6-v4';
 const ASSETS = [
   './',
   './index.html',
