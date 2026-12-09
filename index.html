@@ -1129,7 +1129,7 @@ function defaultState() {
     streak: 0,
     shields: 1,
     lastDay: null,
-    opts: { slow: false, autoRead: false, alwaysHint: false },
+    opts: { slow: false, autoRead: false, alwaysHint: false, sfx: true },
     unlockedUnits: { u1: true, u2: true, u3: false },
     scores: {},         // secId -> { best, last, stars, tries }
     retryAwarded: {},   // secId:YYYY-MM-DD -> true
@@ -1295,6 +1295,92 @@ function speak(text, onEnd) {
   if (ptPT) u.voice = ptPT;
   if (onEnd) u.onend = onEnd;
   try { window.speechSynthesis.speak(u); } catch (e) { if (onEnd) onEnd(); }
+}
+
+// Offline Web Audio sound effects (gentle, non-punishing)
+let actx = null;
+function getAudioCtx() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return null;
+  if (!actx) actx = new AC();
+  if (actx.state === 'suspended') actx.resume().catch(() => {});
+  return actx;
+}
+
+function chime(good) {
+  if (!S.opts.sfx) return;
+  try {
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime + 0.02;
+    const notes = good
+      ? [[784, 0, 0.18, 0.09], [988, 0.06, 0.18, 0.09], [1175, 0.12, 0.18, 0.09], [1568, 0.18, 0.42, 0.11], [3136, 0.18, 0.28, 0.03]]
+      : [[320, 0, 0.32, 0.11, 200]];
+    notes.forEach(([f, t, d, g, f2]) => {
+      const o = ctx.createOscillator();
+      const gn = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(f, now + t);
+      if (f2) o.frequency.exponentialRampToValueAtTime(f2, now + t + d);
+      gn.gain.setValueAtTime(0.0001, now + t);
+      gn.gain.exponentialRampToValueAtTime(g, now + t + 0.015);
+      gn.gain.exponentialRampToValueAtTime(0.0001, now + t + d);
+      o.connect(gn).connect(ctx.destination);
+      o.start(now + t);
+      o.stop(now + t + d + 0.05);
+    });
+  } catch (e) {}
+}
+
+function fanfare(level = 3) {
+  if (!S.opts.sfx) return;
+  try {
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime + 0.05;
+    const N = (f, t, d, g, type = 'triangle') => {
+      const o = ctx.createOscillator();
+      const gn = ctx.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(f, now + t);
+      gn.gain.setValueAtTime(0.0001, now + t);
+      gn.gain.exponentialRampToValueAtTime(g, now + t + 0.02);
+      gn.gain.exponentialRampToValueAtTime(0.0001, now + t + d);
+      o.connect(gn).connect(ctx.destination);
+      o.start(now + t);
+      o.stop(now + t + d + 0.05);
+    };
+    if (level >= 3) {
+      [[392, 0], [523, 0.12], [659, 0.24], [784, 0.36]].forEach(([f, t]) => N(f, t, 0.22, 0.12));
+      N(784, 0.48, 0.18, 0.11); N(1047, 0.62, 0.85, 0.11);
+      N(659, 0.62, 0.85, 0.07); N(784, 0.62, 0.85, 0.07); N(523, 0.62, 0.85, 0.06, 'sine');
+    } else if (level === 2) {
+      [[523, 0], [659, 0.12], [784, 0.24]].forEach(([f, t]) => N(f, t, 0.22, 0.11));
+      N(1047, 0.38, 0.65, 0.10); N(659, 0.38, 0.65, 0.06); N(784, 0.38, 0.65, 0.06);
+    } else {
+      N(523, 0, 0.28, 0.09, 'sine'); N(659, 0.16, 0.28, 0.09, 'sine'); N(784, 0.32, 0.55, 0.09, 'sine');
+    }
+  } catch (e) {}
+}
+
+function popSfx() {
+  if (!S.opts.sfx) return;
+  try {
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime + 0.01;
+    const o = ctx.createOscillator();
+    const gn = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(520, now);
+    o.frequency.exponentialRampToValueAtTime(760, now + 0.08);
+    gn.gain.setValueAtTime(0.0001, now);
+    gn.gain.exponentialRampToValueAtTime(0.07, now + 0.012);
+    gn.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
+    o.connect(gn).connect(ctx.destination);
+    o.start(now);
+    o.stop(now + 0.1);
+  } catch (e) {}
 }
 
 // Offline voice recorder (5.5s auto-stop, never uploaded)
@@ -2321,7 +2407,7 @@ function checkBadges() {
   if (S.roomOwned.length > 2) add('b20');
   if (SHOP_ROOM.some(r => r.dream && S.roomOwned.includes(r.id))) add('b21');
   if (S.cardsOwned.length >= 3) add('b22');
-  if (UNITS[0].sections.every(s => S.scores[s.id] || (S.writings[s.id] && S.writings[s.id].prizeWon))) add('b23');
+  if (UNITS[0].sections.every(s => S.scores[s.id] || (S.writings[s.id] && S.writings[s.id].prizeWon)) && S.scores.u1_mix) add('b23');
   if (S.coins >= 150) add('b24');
 }
 /* ==========================================================
@@ -2383,6 +2469,9 @@ let V = {
   pinMsg: '',
   pinTimer: null,
   showAllHistory: false,
+  // Home drawers
+  optOpen: false,
+  lockedOpen: false,
   // Toast
   toast: null
 };
@@ -2390,7 +2479,26 @@ let V = {
 function findUnit(id) { return UNITS.find(u => u.id === id); }
 function findSec(uId, sId) {
   const u = findUnit(uId);
-  return u ? u.sections.find(s => s.id === sId) : null;
+  if (!u) return null;
+  if (sId === `${u.id}_mix`) {
+    return { id: sId, ic: '🏆', en: 'Teste final', pt: '12 perguntas misturadas da unidade', isMix: true };
+  }
+  return u.sections.find(s => s.id === sId) || null;
+}
+
+function getSectionPool(sec) {
+  return sec.kind === 'chunked' ? sec.batches.flatMap(b => b.qs) : (sec.qs || []);
+}
+
+function buildUnitMixQuestions(u) {
+  const pool = [];
+  u.sections.forEach(s => {
+    if (s.kind === 'write' || s.story) return;
+    getSectionPool(s).forEach((q, idx) => {
+      pool.push(Object.assign({}, q, { _rule: s.rule || '', _srcU: u.id, _srcS: s.id, _srcIdx: idx }));
+    });
+  });
+  return shuffle(pool).slice(0, 12);
 }
 
 let toastTimer = null;
@@ -2456,7 +2564,8 @@ function unitProgress(u) {
     if (s.kind === 'write') { if (S.writings[s.id] && S.writings[s.id].prizeWon) done++; }
     else if (S.scores[s.id]) done++;
   });
-  return { done, total: u.sections.length };
+  if (S.scores[`${u.id}_mix`]) done++;
+  return { done, total: u.sections.length + 1 };
 }
 
 function activeDesafiosList() {
@@ -2469,6 +2578,7 @@ function activeDesafiosList() {
    8. START SECTION / LESSON / QUIZ / WRITE
    ========================================================== */
 function openSection(uId, sId, forceRestart = false) {
+  if (sId === `${uId}_mix`) return openUnitTest(uId, forceRestart);
   stopSpeak();
   V.unitId = uId;
   V.secId = sId;
@@ -2522,11 +2632,39 @@ function openSection(uId, sId, forceRestart = false) {
   startQuiz(uId, sId, sec.qs, 'normal');
 }
 
+function openUnitTest(uId, forceRestart = false) {
+  stopSpeak();
+  const u = findUnit(uId);
+  if (!u) return;
+  const sId = `${u.id}_mix`;
+  V.unitId = uId;
+  V.secId = sId;
+  const saved = !forceRestart ? getQSave(uId, sId) : null;
+  if (saved && saved.qIdx < saved.total && saved.qRefs) {
+    V.screen = 'resume_prompt';
+    render();
+    window.scrollTo(0, 0);
+    return;
+  }
+  clearQSave(uId, sId);
+  startQuiz(uId, sId, buildUnitMixQuestions(u), 'normal');
+}
+
 function resumeSavedQuiz() {
   const saved = getQSave(V.unitId, V.secId);
   const sec = findSec(V.unitId, V.secId);
   if (!saved || !sec) return openSection(V.unitId, V.secId, true);
-  const allQs = sec.kind === 'chunked' ? sec.batches.flatMap(b => b.qs) : sec.qs;
+  if (sec.isMix) {
+    if (!saved.qRefs) return openUnitTest(V.unitId, true);
+    const qs = saved.qRefs.map(ref => {
+      const srcSec = findSec(ref.u, ref.s);
+      const q = srcSec ? getSectionPool(srcSec)[ref.i] : null;
+      return q ? Object.assign({}, q, { _rule: srcSec.rule || '', _srcU: ref.u, _srcS: ref.s, _srcIdx: ref.i }) : null;
+    }).filter(Boolean);
+    if (!qs.length) return openUnitTest(V.unitId, true);
+    return startQuiz(V.unitId, V.secId, qs, 'normal', saved);
+  }
+  const allQs = getSectionPool(sec);
   startQuiz(V.unitId, V.secId, allQs, saved.qMode || 'normal', saved);
 }
 
@@ -2591,8 +2729,10 @@ function resetQuestionUI() {
    9. QUIZ INTERACTION LOGIC (MC, TYPING, TILES, ORDERING)
    ========================================================== */
 function recordOutcome(q, okFirstTry) {
-  const realIdx = (V.qMode === 'chunked' && V.batchIdx > 0) ? V.batchIdx * 4 + V.qIdx : V.qIdx;
-  const qKey = q._dKey || `${V.unitId}:${V.secId}:${realIdx}`;
+  const srcU = q._srcU || V.unitId;
+  const srcS = q._srcS || V.secId;
+  const realIdx = q._srcIdx != null ? q._srcIdx : ((V.qMode === 'chunked' && V.batchIdx > 0) ? V.batchIdx * 4 + V.qIdx : V.qIdx);
+  const qKey = q._dKey || `${srcU}:${srcS}:${realIdx}`;
   if (V.qMode === 'desafios' && q._dKey && S.desafios[q._dKey]) {
     if (okFirstTry) {
       S.desafios[q._dKey].streakOk += 1;
@@ -2604,9 +2744,9 @@ function recordOutcome(q, okFirstTry) {
     saveState();
     return;
   }
-  if (!okFirstTry && V.unitId && V.secId) {
+  if (!okFirstTry && srcU && srcS) {
     if (!S.desafios[qKey]) {
-      S.desafios[qKey] = { u: V.unitId, s: V.secId, qIdx: realIdx, streakOk: 0, misses: 1 };
+      S.desafios[qKey] = { u: srcU, s: srcS, qIdx: realIdx, streakOk: 0, misses: 1 };
     } else {
       S.desafios[qKey].streakOk = 0;
       S.desafios[qKey].misses += 1;
@@ -2622,6 +2762,7 @@ function answerMC(idx) {
   if (V.curDone || V.curWrongOpts.includes(idx)) return;
   const q = V.qList[V.qIdx];
   if (idx === q.a) {
+    chime(true);
     const first = !V.curTried;
     if (first) V.firstTryOk++;
     V.curDone = true;
@@ -2633,6 +2774,7 @@ function answerMC(idx) {
     render();
     focusNextIfDesktop();
   } else {
+    chime(false);
     if (!V.curTried) {
       V.curTried = true;
       V.missedIdxs.push(V.qIdx);
@@ -2666,6 +2808,7 @@ function checkTypeAnswer() {
 
   const targets = q.a.map(normAns);
   if (targets.includes(userN)) {
+    chime(true);
     const first = !V.curTried;
     if (first) V.firstTryOk++;
     V.curDone = true;
@@ -2682,6 +2825,7 @@ function checkTypeAnswer() {
   // Free 1-letter near-miss retry ("Quase lá!") on 4+ char answers
   const mainT = targets[0];
   if (!V.nearMissUsed && mainT.length >= 4 && levenshtein(userN, mainT) === 1) {
+    chime(false);
     V.nearMissUsed = true;
     V.nearMissDiff = { user: raw.trim(), target: q.a[0] };
     V.fbType = 'try';
@@ -2690,6 +2834,7 @@ function checkTypeAnswer() {
     return;
   }
 
+  chime(false);
   if (!V.curTried) {
     V.curTried = true;
     V.missedIdxs.push(V.qIdx);
@@ -2781,6 +2926,7 @@ function checkOrderAnswer() {
     if (V.ordPlaced[i].txt !== q.a[i]) { firstWrong = i; break; }
   }
   if (firstWrong === -1) {
+    chime(true);
     const first = !V.curTried;
     if (first) V.firstTryOk++;
     V.curDone = true;
@@ -2793,6 +2939,7 @@ function checkOrderAnswer() {
     render();
     focusNextIfDesktop();
   } else {
+    chime(false);
     V.ordStatus = { firstWrong };
     if (!V.curTried) {
       V.curTried = true;
@@ -2816,13 +2963,17 @@ function checkOrderAnswer() {
 
 function saveProgressSnapshot() {
   if (V.qMode === 'normal' && V.unitId && V.secId) {
-    setQSave(V.unitId, V.secId, {
+    const snap = {
       qIdx: V.qIdx + 1,
       total: V.qList.length,
       firstTryOk: V.firstTryOk,
       missedIdxs: V.missedIdxs,
       qMode: V.qMode
-    });
+    };
+    if (V.secId === `${V.unitId}_mix`) {
+      snap.qRefs = V.qList.map(q => ({ u: q._srcU, s: q._srcS, i: q._srcIdx }));
+    }
+    setQSave(V.unitId, V.secId, snap);
   }
 }
 
@@ -2845,6 +2996,7 @@ function finishQuiz() {
 
   // Handle Chunked 4+4: if batch 0 finished, store batch 0 stats & move to batch 1!
   if (V.qMode === 'chunked' && sec && sec.kind === 'chunked' && V.batchIdx === 0) {
+    chime(true);
     V.chunkFirstTryOk = V.firstTryOk;
     V.chunkMissedQs = [...new Set(V.missedIdxs)].map(i => V.qList[i]).filter(Boolean);
     V.batchIdx = 1;
@@ -2863,8 +3015,8 @@ function finishQuiz() {
   const combinedOk = isChunkFinal ? (V.chunkFirstTryOk + V.firstTryOk) : V.firstTryOk;
   const pct = total ? Math.round((combinedOk / total) * 100) : 100;
   const stars = pct >= 90 ? 3 : pct >= 60 ? 2 : 1;
-  let coinsEarned = 3; // base effort coins
-  if (stars === 3) coinsEarned += 2;
+  let coinsEarned = (sec && sec.isMix) ? 5 : 3;
+  if (stars === 3) coinsEarned += (sec && sec.isMix) ? 3 : 2;
 
   let recoveryBonus = false;
   if (V.qMode === 'retry') {
@@ -2903,6 +3055,7 @@ function finishQuiz() {
   S.coins += coinsEarned;
   checkBadges();
   saveState();
+  fanfare(stars);
 
   const gameKey = `${V.secId || 'desafios'}:${todayKey()}`;
   const canPlayGame = !S.gamePlayed[gameKey] && (stars >= 2 || recoveryBonus || V.qMode === 'desafios');
@@ -3001,6 +3154,7 @@ function flipMemCard(id) {
   if (!c || c.open || c.matched) return;
   c.open = true;
   g.sel.push(c);
+  popSfx();
   render();
   if (g.sel.length === 2) {
     const [a, b] = g.sel;
@@ -3013,9 +3167,13 @@ function flipMemCard(id) {
         S.gamesWon = (S.gamesWon || 0) + 1;
         checkBadges();
         saveState();
+        fanfare(3);
+      } else {
+        chime(true);
       }
       render();
     } else {
+      chime(false);
       g.locked = true;
       setTimeout(() => {
         a.open = b.open = false;
@@ -3042,9 +3200,13 @@ function popBalloon(id) {
       S.gamesWon = (S.gamesWon || 0) + 1;
       checkBadges();
       saveState();
+      fanfare(3);
+    } else {
+      chime(true);
     }
     render();
   } else {
+    chime(false);
     showToast('Esse não é o par certo — tenta outro balão com calma!');
   }
 }
@@ -3052,6 +3214,7 @@ function popBalloon(id) {
 function spinWheel() {
   const g = V.gameData;
   if (g.spinning || g.done) return;
+  popSfx();
   const slices = [3, 5, 4, 8, 3, 6];
   const pick = Math.floor(Math.random() * slices.length);
   const prize = slices[pick];
@@ -3069,6 +3232,7 @@ function spinWheel() {
     S.gamesWon = (S.gamesWon || 0) + 1;
     checkBadges();
     saveState();
+    fanfare(3);
     render();
   }, 2450);
 }
@@ -3091,6 +3255,7 @@ function buyOrEquipWardrobe(id) {
   S.equipped[item.slot] = id;
   checkBadges();
   saveState();
+  chime(true);
   showToast(`Compraste ${item.name}!`);
   render();
 }
@@ -3103,6 +3268,7 @@ function buyRoomItem(id) {
   S.roomOwned.push(id);
   checkBadges();
   saveState();
+  chime(true);
   showToast(`${item.name} colocado no quarto ${M().de}!`);
   render();
 }
@@ -3126,6 +3292,7 @@ function buyCardPack() {
   S.coins += refund;
   checkBadges();
   saveState();
+  chime(true);
   V.packResult = { pulled, refund };
   render();
 }
@@ -3171,6 +3338,8 @@ function buildParentReport() {
     u.sections.forEach(s => {
       if (S.scores[s.id]) lines.push(`• U${u.n} ${s.en}: Melhor ${S.scores[s.id].best}% (${S.scores[s.id].stars}★)`);
     });
+    const mixSc = S.scores[`${u.id}_mix`];
+    if (mixSc) lines.push(`• U${u.n} Teste final: Melhor ${mixSc.best}% (${mixSc.stars}★)`);
   });
   const hard = Object.values(S.wrongCounts).sort((a, b) => b.count - a.count).slice(0, 5);
   if (hard.length) {
@@ -3211,6 +3380,7 @@ let pokeIdx = 0;
 let pokeTimer = null;
 function pokeBento(btn, context = 'home') {
   const svg = btn && btn.querySelector('.beaver');
+  popSfx();
   if (svg) {
     svg.classList.remove('poked');
     void svg.offsetWidth;
@@ -3293,7 +3463,7 @@ function renderHome() {
 
   // Locked Units Collapsible
   if (lockedUnits.length) {
-    html += `<details class="lockedwrap"><summary>🔒 Próximas unidades (${lockedUnits.length})</summary><div class="mt8">`;
+    html += `<details class="lockedwrap" ${V.lockedOpen ? 'open' : ''} ontoggle="V.lockedOpen=this.open"><summary>🔒 Próximas unidades (${lockedUnits.length})</summary><div class="mt8">`;
     lockedUnits.forEach(u => {
       html += `<div class="sec locked"><div class="sec-ic">🔒</div><div class="sec-body"><div class="sec-title">${u.title}: ${u.name}</div><div class="sec-sub">${u.desc} • Os pais podem desbloquear na Área dos pais.</div></div></div>`;
     });
@@ -3301,7 +3471,7 @@ function renderHome() {
   }
 
   // Audio & Help Options Drawer
-  html += `<details class="optdrawer" id="optDrawer"><summary>⚙️ Opções de ajuda e som</summary>
+  html += `<details class="optdrawer" id="optDrawer" ${V.optOpen ? 'open' : ''} ontoggle="V.optOpen=this.open"><summary>⚙️ Opções de ajuda e som</summary>
     <div class="opt-list">
       <div class="opt-row" style="flex-wrap:wrap">
         <label for="sname" style="font-weight:700">👤 O teu nome:</label>
@@ -3320,6 +3490,13 @@ function renderHome() {
         <button class="sm-btn ${S.opts.alwaysHint ? 'on' : ''}" onclick="S.opts.alwaysHint=!S.opts.alwaysHint;saveState();render()">${S.opts.alwaysHint ? '✅ Ligada' : 'Desligada'}</button>
       </div>
       <div class="opt-row">
+        <span>Sons de acerto e erro</span>
+        <div class="row" style="gap:6px">
+          <button type="button" class="sm-btn ${S.opts.sfx ? 'on' : ''}" onclick="S.opts.sfx=!S.opts.sfx;saveState();if(S.opts.sfx)chime(true);render()">${S.opts.sfx ? '🔊 Ligados' : '🔇 Desligados'}</button>
+          <button type="button" class="sm-btn" onclick="chime(true)">🔔 Testar</button>
+        </div>
+      </div>
+      <div class="opt-row">
         <span>Tutorial de apresentação</span>
         <button type="button" class="sm-btn" onclick="showTutorial()">🦫 Ver tutorial inicial</button>
       </div>
@@ -3334,19 +3511,22 @@ function renderHome() {
 function renderUnit() {
   const u = findUnit(V.unitId);
   if (!u) return renderHome();
+  const p = unitProgress(u);
+  const pct = Math.round((p.done / p.total) * 100);
   let html = renderTopChips(true, 'goHome()');
   html += `<div class="card soft">
     <span class="pill">${u.title}</span>
     <h2>${u.name}</h2>
     <p class="muted mt8" style="margin-bottom:0">${u.desc}</p>
+    <div class="mbar-row mt8"><div class="mbar"><i style="width:${pct}%"></i></div><span class="mbar-txt">${p.done}/${p.total}</span></div>
   </div>`;
 
-  u.sections.forEach(s => {
+  const secCard = s => {
     const sc = S.scores[s.id];
     const wr = S.writings[s.id];
     const paused = getQSave(u.id, s.id);
     const done = s.kind === 'write' ? (wr && wr.prizeWon) : !!sc;
-    html += `<button class="sec${done ? ' done-ic' : ''}" onclick="openSection('${u.id}','${s.id}')">
+    return `<button class="sec${done ? ' done-ic' : ''}" onclick="openSection('${u.id}','${s.id}')">
       <div class="sec-ic">${s.ic}</div>
       <div class="sec-body">
         <div class="sec-title">${s.en} ${paused && paused.qIdx < paused.total ? `<span class="badge-mini prog">Em curso (${paused.qIdx}/${paused.total})</span>` : ''}</div>
@@ -3354,7 +3534,30 @@ function renderUnit() {
       </div>
       <div>${s.kind === 'write' ? (done ? '🏆' : '✍️') : (sc ? starsHTML(sc.stars) : '→')}</div>
     </button>`;
-  });
+  };
+
+  const kw = u.sections.filter(s => s.kind === 'chunked');
+  const pr = u.sections.filter(s => !s.kind && !s.story);
+  const rd = u.sections.filter(s => !!s.story);
+  const wr = u.sections.filter(s => s.kind === 'write');
+
+  if (kw.length) html += `<div class="sec-h">Palavras-chave</div>` + kw.map(secCard).join('');
+  if (pr.length) html += `<div class="sec-h">Aprender e Praticar</div>` + pr.map(secCard).join('');
+  if (rd.length) html += `<div class="sec-h">Leitura</div>` + rd.map(secCard).join('');
+  if (wr.length) html += `<div class="sec-h">Escrever</div>` + wr.map(secCard).join('');
+
+  const mixId = `${u.id}_mix`;
+  const mixSc = S.scores[mixId];
+  const mixPaused = getQSave(u.id, mixId);
+  html += `<div class="sec-h">Teste</div>
+    <button class="sec featured${mixSc ? ' done-ic' : ''}" onclick="openUnitTest('${u.id}')">
+      <div class="sec-ic">🏆</div>
+      <div class="sec-body">
+        <div class="sec-title">Teste final ${mixPaused && mixPaused.qIdx < mixPaused.total ? `<span class="badge-mini prog">Em curso (${mixPaused.qIdx}/${mixPaused.total})</span>` : ''}</div>
+        <div class="sec-sub">12 perguntas misturadas de toda a unidade</div>
+      </div>
+      <div>${mixSc ? starsHTML(mixSc.stars) : '→'}</div>
+    </button>`;
   return html;
 }
 
@@ -3438,7 +3641,7 @@ function renderLesson() {
           if (i === qc.a) cls += ' ok';
           else if (i === V.qcAnswered) cls += ' try';
         }
-        return `<div class="opt-wrap"><button class="${cls}" onclick="V.qcAnswered=${i};render()"><span class="opt-num">${i + 1}</span><span>${opt}</span></button></div>`;
+        return `<div class="opt-wrap"><button class="${cls}" onclick="chime(${i === qc.a});V.qcAnswered=${i};render()"><span class="opt-num">${i + 1}</span><span>${opt}</span></button></div>`;
       }).join('')}
       ${V.qcAnswered !== null ? `<div class="fb ${V.qcAnswered === qc.a ? 'ok' : 'try'}">${V.qcAnswered === qc.a ? '🎉 Isso mesmo! ' : 'Quase! '}${qc.ex}</div>` : ''}
       <button class="big green mt12" onclick="startQuiz('${V.unitId}','${V.secId}',findSec('${V.unitId}','${V.secId}').qs,'normal')">Começar o treino →</button>
@@ -3644,6 +3847,7 @@ function refreshWriteChecks(secId) {
     touchStreak();
     checkBadges();
     saveState();
+    fanfare(3);
     showToast('Todos os vistos verdes' + hiNamePlain() + '! +8 moedas 🪙🏆');
     const coinsChip = document.querySelector('.chip[title="Moedas"]');
     if (coinsChip) coinsChip.textContent = `🪙 ${S.coins}`;
@@ -4106,7 +4310,7 @@ function showTutorial() {
     const goNext = () => {
       saveTourName();
       if (!last) { i++; show(); }
-      else cleanup();
+      else { chime(true); cleanup(); }
     };
     document.getElementById('tnx').onclick = goNext;
     const tn = document.getElementById('tname');
