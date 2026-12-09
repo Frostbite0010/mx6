@@ -1605,7 +1605,8 @@ function defaultState() {
     shields: 1,
     lastDay: null,
     opts: { slow: false, autoRead: false, alwaysHint: false, sfx: true, wideSpace: false },
-    unlockedUnits: { u1: true, u2: true, u3: false },
+    unlockedUnits: { u1: true, u2: true, u3: true },
+    allUnitsUnlockedV1: true,
     scores: {},         // secId -> { best, last, stars, tries }
     retryAwarded: {},   // secId:YYYY-MM-DD -> true
     gamePlayed: {},     // secId:YYYY-MM-DD -> true
@@ -1635,11 +1636,17 @@ function loadState() {
     if (!raw) return defaultState();
     const parsed = JSON.parse(raw);
     const def = defaultState();
-    return Object.assign(def, parsed, {
+    const state = Object.assign(def, parsed, {
       opts: Object.assign(def.opts, parsed.opts || {}),
       unlockedUnits: Object.assign(def.unlockedUnits, parsed.unlockedUnits || {}),
       equipped: Object.assign(def.equipped, parsed.equipped || {})
     });
+    if (!parsed.allUnitsUnlockedV1) {
+      state.unlockedUnits = { u1: true, u2: true, u3: true };
+      state.allUnitsUnlockedV1 = true;
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+    return state;
   } catch (e) {
     return defaultState();
   }
