@@ -9,69 +9,122 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <style>
+@font-face {
+  font-family: 'Baloo 2';
+  font-style: normal;
+  font-weight: 700 800;
+  font-display: swap;
+  src: url('./fonts/baloo2-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Baloo 2';
+  font-style: normal;
+  font-weight: 700 800;
+  font-display: swap;
+  src: url('./fonts/baloo2-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Lexend';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('./fonts/lexend-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Lexend';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('./fonts/lexend-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
-  /* Light mode: warm off-white cards + calm indigo math accent */
-  --bg: #eef1fa;
-  --card: #fcfcf9;
-  --fg: #1d2238;
-  --muted: #4c5675;
-  --accent: #4454c7;
-  --accent-dark: #2e3b9e;
-  --accent-soft: #dfe4ff;
+  /* Light mode: vibrant Duolingo-inspired palette + calm canvas */
+  --bg: #f4f7fb;
+  --dot: rgba(28, 176, 246, 0.11);
+  --card: #ffffff;
+  --card-sheen: rgba(255, 255, 255, 0.7);
+  --fg: #1f2937;
+  --muted: #586679;
+  --accent: #1cb0f6;
+  --accent-dark: #138bc4;
+  --accent-soft: #ddf4ff;
+  --accent-ink: #0b6ea1;
   --on-accent: #ffffff;
-  --green: #1d8a52;
-  --green-dark: #14683c;
-  --green-soft: #dcf1e4;
+  --green: #58cc02;
+  --green-dark: #43a300;
+  --green-soft: #e7f9d7;
+  --green-ink: #2c6d00;
   --on-green: #ffffff;
-  --yellow: #f5b70a;
-  --yellow-soft: #fff4d1;
-  --try: #b85f00;
-  --try-soft: #ffead2;
-  --bad: #c2410c;
-  --bad-soft: #ffe4d6;
-  --ball: #2f6fd6;
-  --blue-soft: #dde9ff;
-  --pur-text: #6b4fb8;
-  --pur-soft: #ede6ff;
+  --yellow: #ffc800;
+  --yellow-dark: #d99900;
+  --yellow-soft: #fff5cc;
+  --try: #ff9600;
+  --try-dark: #cc7700;
+  --try-soft: #fff0d9;
+  --bad: #ea2b2b;
+  --bad-soft: #ffe3e3;
+  --ball: #1cb0f6;
+  --blue-soft: #ddf4ff;
+  --pur-text: #8549ba;
+  --pur-soft: #f2e8ff;
   --pink-soft: #ffe1ec;
-  --line: #c7cfe8;
-  --star-off: #cfd5e8;
+  --line: #dfe5ee;
+  --line-dark: #c5d0de;
+  --star-off: #dbe2ec;
   --beaver: #995c2b;
   --beaver-soft: #f5e6d8;
-  --shadow: rgba(29, 34, 56, 0.10);
+  --shadow: rgba(15, 23, 42, 0.08);
+  --u1: #58cc02; --u1-d: #43a300; --u1-s: #e7f9d7;
+  --u2: #1cb0f6; --u2-d: #1289c4; --u2-s: #ddf4ff;
+  --u3: #a560e8; --u3-d: #7d3ec2; --u3-s: #f2e8ff;
   --font-display: "Baloo 2", "Trebuchet MS", system-ui, -apple-system, sans-serif;
   --font-body: "Lexend", "Verdana", system-ui, -apple-system, sans-serif;
 }
 
 :root[data-theme="dark"] {
-  --bg: #141829;
-  --card: #1d2238;
-  --fg: #eff2fc;
-  --muted: #c2cae4;
-  --accent: #8294ff;
-  --accent-dark: #5568d8;
-  --accent-soft: #28305a;
-  --on-accent: #0f1326;
-  --green: #52cc8a;
-  --green-dark: #2f945e;
-  --green-soft: #1f4434;
-  --on-green: #0d1f15;
-  --yellow: #ffcc3d;
-  --yellow-soft: #3b3317;
-  --try: #ffb35c;
-  --try-soft: #46331c;
-  --bad: #ff9a6b;
-  --bad-soft: #4a2a1c;
-  --ball: #79abff;
-  --blue-soft: #22324f;
-  --pur-text: #c2b0f4;
-  --pur-soft: #30264a;
-  --pink-soft: #46263a;
-  --line: #374066;
-  --star-off: #444f78;
+  --bg: #131f24;
+  --dot: rgba(255, 255, 255, 0.045);
+  --card: #1b2a32;
+  --card-sheen: rgba(255, 255, 255, 0.045);
+  --fg: #f1f7fa;
+  --muted: #9eb7c4;
+  --accent: #38bdf8;
+  --accent-dark: #0284c7;
+  --accent-soft: #153447;
+  --accent-ink: #7dd3fc;
+  --on-accent: #071923;
+  --green: #58cc02;
+  --green-dark: #3f9600;
+  --green-soft: #1a3b1f;
+  --green-ink: #89e219;
+  --on-green: #0a1b03;
+  --yellow: #ffc800;
+  --yellow-dark: #c99400;
+  --yellow-soft: #3a3012;
+  --try: #ffa424;
+  --try-dark: #c97800;
+  --try-soft: #3f2b12;
+  --bad: #ff6b6b;
+  --bad-soft: #482226;
+  --ball: #60c6ff;
+  --blue-soft: #163345;
+  --pur-text: #c89bff;
+  --pur-soft: #33234a;
+  --pink-soft: #46243a;
+  --line: #2d424d;
+  --line-dark: #20313a;
+  --star-off: #314753;
   --beaver: #c7854f;
   --beaver-soft: #38281c;
-  --shadow: rgba(0, 0, 0, 0.35);
+  --shadow: rgba(0, 0, 0, 0.32);
+  --u1: #58cc02; --u1-d: #3f9600; --u1-s: #1a3b1f;
+  --u2: #38bdf8; --u2-d: #0284c7; --u2-s: #153447;
+  --u3: #b77dff; --u3-d: #8645d6; --u3-s: #33234a;
   color-scheme: dark;
 }
 
@@ -79,12 +132,14 @@
 
 html, body {
   margin: 0; padding: 0;
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--dot) 1.4px, transparent 1.4px);
+  background-size: 24px 24px;
   color: var(--fg);
   font-family: var(--font-body);
-  font-size: 20px;
-  line-height: 1.7;
-  word-spacing: 0.06em;
+  font-size: 19px;
+  line-height: 1.65;
+  word-spacing: 0.05em;
   letter-spacing: 0.01em;
   min-height: 100vh;
   overflow-x: clip;
@@ -108,9 +163,15 @@ h1, h2, h3, h4, .disp {
 }
 
 .wrap {
-  max-width: 640px;
+  max-width: 680px;
   margin: 0 auto;
   padding: 14px max(14px, env(safe-area-inset-left)) max(92px, calc(76px + env(safe-area-inset-bottom))) max(14px, env(safe-area-inset-right));
+}
+.wrap.home-wide { max-width: 680px; }
+@media (min-width: 920px) {
+  .wrap.home-wide { max-width: 1060px; }
+  .home-grid { display: grid; grid-template-columns: 1.24fr 0.9fr; gap: 22px; align-items: start; }
+  .home-side { position: sticky; top: 14px; }
 }
 
 /* Top chips bar */
@@ -125,62 +186,106 @@ h1, h2, h3, h4, .disp {
 .chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
+  gap: 8px;
   align-items: center;
 }
 .chip {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   background: var(--card);
   border: 2px solid var(--line);
   border-radius: 999px;
-  padding: 4px 11px;
-  font-size: 15px;
-  font-weight: 600;
-  box-shadow: 0 2px 0 var(--line);
+  padding: 5px 12px;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 800;
+  box-shadow: 0 2px 0 var(--line-dark);
 }
 .chip-btn {
   cursor: pointer;
-  transition: transform 0.08s ease;
+  transition: transform 0.1s ease, filter 0.12s ease;
 }
-.chip-btn:active { transform: translateY(2px); box-shadow: 0 0 0 var(--line); }
+.chip-btn:hover { filter: brightness(1.04); }
+.chip-btn:active { transform: translateY(2px); box-shadow: none; }
 
-/* Cards */
+/* Cards (calm surface depth, distinct from interactive 3D buttons) */
 .card {
   background: var(--card);
   border: 2px solid var(--line);
-  border-radius: 22px;
-  padding: 18px;
+  border-radius: 24px;
+  padding: 18px 20px;
   margin-bottom: 14px;
-  box-shadow: 0 4px 0 var(--line);
+  box-shadow: 0 4px 16px var(--shadow), inset 0 1px 0 var(--card-sheen);
 }
 .card.soft {
   background: var(--accent-soft);
   border-color: var(--accent);
 }
 
-/* Hero */
+/* Illustrated Duolingo-style Hero Banner */
 .hero {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 20px;
+  background: linear-gradient(135deg, var(--green-soft) 0%, var(--card) 58%, var(--accent-soft) 100%);
+  border: 2px solid var(--line);
+}
+.hero-top {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 16px 18px;
+  gap: 15px;
+  position: relative;
+  z-index: 1;
+}
+.mascot-medallion {
+  flex-shrink: 0;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: var(--card);
+  border: 3px solid var(--green);
+  box-shadow: 0 4px 0 var(--green-dark), 0 6px 14px var(--shadow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 .hero-info { flex: 1; min-width: 0; }
 .pill {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-ink);
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: 14px;
-  padding: 2px 10px;
+  font-size: 13px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  padding: 3px 11px;
   border-radius: 999px;
-  margin-bottom: 4px;
+  margin-bottom: 5px;
 }
-.hero h1 { font-size: 27px; font-weight: 800; }
-.hero .greet { font-size: 16px; color: var(--muted); margin-top: 4px; line-height: 1.45; }
+.hero h1 { font-size: 28px; font-weight: 800; letter-spacing: -0.01em; }
+.hero .greet {
+  font-size: 16px;
+  color: var(--fg);
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  padding: 8px 12px;
+  margin-top: 6px;
+  line-height: 1.45;
+  box-shadow: 0 2px 8px var(--shadow);
+}
+.hero-cta {
+  position: relative;
+  z-index: 1;
+  font-size: 19px;
+}
 
 /* Living Beaver Mascot Animations */
 .bento-tap {
@@ -402,21 +507,22 @@ h1, h2, h3, h4, .disp {
   border: 2px solid var(--line);
   border-radius: 20px;
   padding: 15px 16px;
-  margin-bottom: 11px;
+  margin-bottom: 12px;
   cursor: pointer;
-  box-shadow: 0 4px 0 var(--line);
-  transition: transform 0.08s ease;
+  box-shadow: 0 4px 0 var(--line-dark);
+  transition: transform 0.1s ease, filter 0.12s ease;
 }
-.sec:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--line); }
+.sec:hover:not(.locked) { filter: brightness(1.03); }
+.sec:active:not(.locked) { transform: translateY(3px); box-shadow: 0 1px 0 var(--line-dark); }
 .sec.featured {
-  border-color: var(--accent);
-  background: linear-gradient(180deg, var(--card) 0%, var(--accent-soft) 140%);
-  box-shadow: 0 4px 0 var(--accent);
+  border-color: var(--try);
+  background: linear-gradient(135deg, var(--card) 0%, var(--try-soft) 140%);
+  box-shadow: 0 4px 0 var(--try-dark);
 }
-.sec.locked { opacity: 0.72; cursor: default; }
+.sec.locked { opacity: 0.72; cursor: default; box-shadow: none; }
 .sec-ic {
-  width: 48px; height: 48px;
-  border-radius: 15px;
+  width: 52px; height: 52px;
+  border-radius: 16px;
   background: var(--accent-soft);
   color: var(--accent);
   display: flex;
@@ -427,6 +533,15 @@ h1, h2, h3, h4, .disp {
   font-weight: 800;
   flex-shrink: 0;
 }
+.unit-card.u1 { border-color: var(--u1); box-shadow: 0 4px 0 var(--u1-d); }
+.unit-card.u1 .sec-ic { background: var(--u1); color: #fff; }
+.unit-card.u1 .mbar > i { background: linear-gradient(90deg, var(--u1), #7fe218); }
+.unit-card.u2 { border-color: var(--u2); box-shadow: 0 4px 0 var(--u2-d); }
+.unit-card.u2 .sec-ic { background: var(--u2); color: #fff; }
+.unit-card.u2 .mbar > i { background: linear-gradient(90deg, var(--u2), #5fd0ff); }
+.unit-card.u3 { border-color: var(--u3); box-shadow: 0 4px 0 var(--u3-d); }
+.unit-card.u3 .sec-ic { background: var(--u3); color: #fff; }
+.unit-card.u3 .mbar > i { background: linear-gradient(90deg, var(--u3), #c48eff); }
 .sec.done-ic .sec-ic { background: var(--green-soft); color: var(--green); }
 .sec-body { flex: 1; min-width: 0; }
 .sec-title { font-family: var(--font-display); font-size: 20px; font-weight: 800; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
@@ -444,18 +559,26 @@ h1, h2, h3, h4, .disp {
 
 /* Mini progress bar */
 .mbar {
-  height: 10px;
+  height: 12px;
   background: var(--star-off);
   border-radius: 999px;
   overflow: hidden;
   margin-top: 8px;
 }
 .mbar > i {
+  position: relative;
   display: block;
   height: 100%;
-  background: var(--green);
+  background: linear-gradient(90deg, var(--green), #7fe218);
   border-radius: 999px;
-  transition: width 0.25s ease;
+  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mbar > i::after {
+  content: '';
+  position: absolute;
+  left: 6px; right: 6px; top: 2px; height: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.35);
 }
 .mbar-row {
   display: flex;
@@ -539,17 +662,26 @@ details[open] summary::after { content: '▴'; }
 .pbar-wrap { flex: 1; display: flex; align-items: center; gap: 10px; }
 .pbar {
   flex: 1;
-  height: 14px;
+  height: 18px;
   background: var(--star-off);
   border-radius: 999px;
   overflow: hidden;
+  box-shadow: inset 0 2px 3px rgba(0,0,0,0.12);
 }
 .pbar > i {
+  position: relative;
   display: block;
   height: 100%;
-  background: var(--accent);
+  background: linear-gradient(90deg, var(--green), #7be318);
   border-radius: 999px;
-  transition: width 0.25s ease;
+  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pbar > i::after {
+  content: '';
+  position: absolute;
+  left: 8px; right: 8px; top: 3px; height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.38);
 }
 .pcnt { font-family: var(--font-display); font-weight: 800; font-size: 18px; color: var(--muted); min-width: 48px; text-align: right; }
 
@@ -1185,10 +1317,270 @@ body.tour-open { padding-bottom: 300px; }
   resize: vertical;
 }
 .w-step-ta:focus { outline: none; border-color: var(--accent); }
+
+/* Duolingo Visual Overhaul: Icons, Unit Banner, Winding Adventure Path, Room Mini, Combo, Popups */
+.ui-ic {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+.fwrap { display: inline-flex; align-items: center; gap: 1px; vertical-align: middle; }
+.fparen {
+  display: inline-block;
+  font-size: 1.9em;
+  font-weight: 400;
+  line-height: 0.95;
+  transform: scaleY(1.12);
+  color: var(--fg);
+}
+.combo-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--try-soft);
+  color: var(--try);
+  border: 2px solid var(--try);
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 800;
+  animation: popIn 0.28s cubic-bezier(0.22, 1.4, 0.36, 1);
+}
+@keyframes popIn {
+  from { transform: scale(0.75); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.view-in { animation: viewFade 0.18s ease-out; }
+@keyframes viewFade {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.quiz-mascot-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  margin-top: 10px;
+  border-radius: 16px;
+  background: var(--bg);
+  border: 2px solid var(--line);
+}
+.quiz-speech {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+.room-mini {
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 22px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  box-shadow: 0 4px 16px var(--shadow);
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+  transition: transform 0.1s ease;
+}
+.room-mini:hover { border-color: var(--accent); }
+.room-mini:active { transform: translateY(2px); }
+.room-mini-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 17px;
+  margin-bottom: 8px;
+}
+
+.unit-banner {
+  border-radius: 24px;
+  padding: 18px 20px;
+  margin-bottom: 16px;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.18);
+}
+.unit-banner.u1 { background: linear-gradient(135deg, #58cc02 0%, #3aa800 100%); box-shadow: 0 5px 0 var(--u1-d); }
+.unit-banner.u2 { background: linear-gradient(135deg, #1cb0f6 0%, #0f88c7 100%); box-shadow: 0 5px 0 var(--u2-d); }
+.unit-banner.u3 { background: linear-gradient(135deg, #a560e8 0%, #7d3ec2 100%); box-shadow: 0 5px 0 var(--u3-d); }
+.unit-banner .ub-ic {
+  width: 58px; height: 58px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.22);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.unit-banner h2 { color: #fff; font-size: 24px; }
+.unit-banner p { color: rgba(255, 255, 255, 0.92); margin: 2px 0 0; font-size: 15px; line-height: 1.35; }
+.unit-banner .mbar { background: rgba(0, 0, 0, 0.22); height: 11px; }
+.unit-banner .mbar > i { background: #ffc800; }
+.unit-banner .mbar-txt { color: #fff; }
+
+/* Duolingo Winding Adventure Path */
+.path-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 14px 4px 10px;
+  gap: 16px;
+  overflow: visible;
+}
+.path-companion {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 20px;
+  padding: 10px 14px;
+  margin-bottom: 6px;
+  width: 100%;
+  box-shadow: 0 3px 12px var(--shadow);
+}
+.path-group-pill {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  padding: 3px 14px;
+  margin-top: 4px;
+}
+.path-row {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  transform: translateX(var(--ox, 0px));
+}
+.path-pill {
+  position: relative;
+  margin-bottom: 8px;
+  background: var(--card);
+  color: var(--green);
+  border: 2px solid var(--green);
+  border-radius: 14px;
+  padding: 3px 12px;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  box-shadow: 0 3px 0 var(--green-dark);
+  animation: pathBounce 1.8s ease-in-out infinite;
+}
+.path-pill::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  transform: translateX(-50%) rotate(45deg);
+  width: 10px;
+  height: 10px;
+  background: var(--card);
+  border-right: 2px solid var(--green);
+  border-bottom: 2px solid var(--green);
+}
+@keyframes pathBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+.path-node {
+  position: relative;
+  width: 78px;
+  height: 74px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  background: var(--accent);
+  box-shadow: 0 6px 0 var(--accent-dark), 0 8px 16px var(--shadow);
+  transition: transform 0.1s ease, filter 0.12s ease;
+}
+.path-node::before {
+  content: '';
+  position: absolute;
+  top: 7px; left: 16px; right: 16px; height: 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.28);
+  pointer-events: none;
+}
+.path-node:hover { filter: brightness(1.06); }
+.path-node:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--accent-dark); }
+.path-node.u1 { background: var(--u1); box-shadow: 0 6px 0 var(--u1-d), 0 8px 16px var(--shadow); }
+.path-node.u1:active { box-shadow: 0 2px 0 var(--u1-d); }
+.path-node.u2 { background: var(--u2); box-shadow: 0 6px 0 var(--u2-d), 0 8px 16px var(--shadow); }
+.path-node.u2:active { box-shadow: 0 2px 0 var(--u2-d); }
+.path-node.u3 { background: var(--u3); box-shadow: 0 6px 0 var(--u3-d), 0 8px 16px var(--shadow); }
+.path-node.u3:active { box-shadow: 0 2px 0 var(--u3-d); }
+.path-node.done { background: var(--yellow); color: #3a2600; box-shadow: 0 6px 0 var(--yellow-dark), 0 8px 16px var(--shadow); }
+.path-node.done:active { box-shadow: 0 2px 0 var(--yellow-dark); }
+.path-node.next { outline: 4px solid var(--yellow); outline-offset: 4px; }
+.path-node.boss { width: 88px; height: 82px; background: linear-gradient(145deg, #ffc800, #ff9600); color: #3a2200; box-shadow: 0 6px 0 #c97800, 0 8px 18px var(--shadow); }
+.path-node.boss:active { box-shadow: 0 2px 0 #c97800; }
+.path-caption {
+  margin-top: 8px;
+  text-align: center;
+  max-width: 240px;
+}
+.path-caption .ptit { font-family: var(--font-display); font-weight: 800; font-size: 17px; line-height: 1.25; }
+.path-caption .psub { font-size: 13px; color: var(--muted); line-height: 1.3; margin-top: 2px; }
+@media (max-width: 440px) {
+  .path-row { transform: translateX(calc(var(--ox, 0px) * 0.6)); }
+  .hero h1 { font-size: 24px; }
+  .mascot-medallion { width: 80px; height: 80px; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .path-row { transform: translateX(calc(var(--ox, 0px) * 0.7)); }
+  .path-wrap { gap: 11px; padding: 8px 4px; }
+  .path-node { width: 64px; height: 60px; }
+  .path-node.boss { width: 72px; height: 68px; }
+  .unit-banner { padding: 12px 15px; margin-bottom: 10px; }
+}
+
+/* Confetti Layer */
+#fx-root {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 300;
+  overflow: hidden;
+}
+.conf-p {
+  position: absolute;
+  top: -14px;
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  animation: confFall 1.5s cubic-bezier(0.2, 0.7, 0.4, 1) forwards;
+}
+@keyframes confFall {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(102vh) rotate(540deg); opacity: 0; }
+}
 </style>
 </head>
 <body>
 <div class="wrap" id="app"></div>
+<div id="fx-root" aria-hidden="true"></div>
 <div id="toast-root" aria-live="polite"></div>
 <script>
 'use strict';
@@ -1296,7 +1688,7 @@ function applyTheme() {
   if (S.opts && S.opts.wideSpace) document.documentElement.setAttribute('data-space', 'wide');
   else document.documentElement.removeAttribute('data-space');
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', t === 'dark' ? '#141829' : '#4454c7');
+  if (meta) meta.setAttribute('content', t === 'dark' ? '#131f24' : '#58cc02');
   document.title = `Matemática ${M().com} — 6.º Ano`;
 }
 
@@ -1341,11 +1733,12 @@ function touchStreak() {
 function htmlToSpeech(html) {
   let s = String(html || '');
   // Convert stacked fractions to spoken Portuguese
-  s = s.replace(/<span class="frac"><span class="num">(.*?)<\/span><span class="den">(.*?)<\/span><\/span>/g, (_, n, d) => {
+  s = s.replace(/<span class="frac"[^>]*><span class="num"[^>]*>(.*?)<\/span><span class="den"[^>]*>(.*?)<\/span><\/span>/g, (_, n, d) => {
     const dens = { '2': 'meios', '3': 'terços', '4': 'quartos', '5': 'quintos', '6': 'sextos', '7': 'sétimos', '8': 'oitavos', '9': 'nonos', '10': 'décimos', '12': 'doze avos', '15': 'quinze avos', '20': 'vinte avos', '100': 'centésimos' };
     const dn = dens[d.trim()] || (d.trim() + ' avos');
     return ` ${n.trim()} ${dn} `;
   });
+  s = s.replace(/<span class="fparen">[()]<\/span>/g, '');
   s = s.replace(/<sup>(.*?)<\/sup>/g, (_, e) => {
     if (e === '2') return ' ao quadrado ';
     if (e === '3') return ' ao cubo ';
@@ -1515,6 +1908,59 @@ async function toggleRecord() {
 function frac(n, d) {
   return `<span class="frac" aria-label="${n} sobre ${d}"><span class="num" aria-hidden="true">${n}</span><span class="den" aria-hidden="true">${d}</span></span>`;
 }
+function fracParen(n, d, exp) {
+  return `<span class="mexpr"><span class="fwrap"><span class="fparen" aria-hidden="true">(</span>${frac(n, d)}<span class="fparen" aria-hidden="true">)</span><sup>${exp}</sup></span></span>`;
+}
+function spawnConfetti(count = 26) {
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const root = document.getElementById('fx-root');
+  if (!root) return;
+  const cols = ['#58cc02', '#1cb0f6', '#ffc800', '#a560e8', '#ff9600', '#ff4b4b'];
+  let html = '';
+  for (let i = 0; i < count; i++) {
+    const left = (4 + Math.random() * 92).toFixed(1);
+    const delay = (Math.random() * 0.35).toFixed(2);
+    const dur = (1.1 + Math.random() * 0.65).toFixed(2);
+    const sz = 8 + Math.floor(Math.random() * 7);
+    const col = cols[i % cols.length];
+    const br = i % 3 === 0 ? '50%' : '3px';
+    html += `<span class="conf-p" style="left:${left}%;width:${sz}px;height:${sz}px;background:${col};border-radius:${br};animation-delay:${delay}s;animation-duration:${dur}s"></span>`;
+  }
+  root.innerHTML = html;
+  clearTimeout(root._t);
+  root._t = setTimeout(() => { if (root) root.innerHTML = ''; }, 1900);
+}
+function iconSVG(name, size = 20) {
+  const s = `<span class="ui-ic" aria-hidden="true"><svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">`;
+  const e = `</svg></span>`;
+  const I = {
+    flame: `<path d="M12 2.5C12 2.5 18 7.5 18 13.2A6 6 0 1 1 6 13.2C6 9.8 8.2 7.1 9.8 5.8C9.8 8 11.1 9 12 9C12 6.8 12 4.3 12 2.5Z" fill="#ff9600"/><path d="M12 10.5C13.9 12.2 14.8 13.8 14.8 15.3A2.8 2.8 0 1 1 9.2 15.3C9.2 13.6 10.6 11.9 12 10.5Z" fill="#ffc800"/>`,
+    shield: `<path d="M12 2.5L20 5.8V11.8C20 16.9 16.5 20.6 12 22C7.5 20.6 4 16.9 4 11.8V5.8L12 2.5Z" fill="#1cb0f6" stroke="#0c6da1" stroke-width="1.6"/><path d="M12 4.8L17.6 7.1V11.8C17.6 15.4 15.1 18.2 12 19.4V4.8Z" fill="#63d1ff" opacity="0.65"/>`,
+    coin: `<circle cx="12" cy="12" r="9.5" fill="#ffc800" stroke="#cc7700" stroke-width="1.8"/><circle cx="12" cy="12" r="6" fill="#ffe156"/><rect x="10.8" y="8" width="2.4" height="8" rx="1.2" fill="#d98200"/>`,
+    medal: `<path d="M7.5 2.5H11L12.5 8.5H9L7.5 2.5Z" fill="#ff4b4b"/><path d="M16.5 2.5H13L11.5 8.5H15L16.5 2.5Z" fill="#1cb0f6"/><circle cx="12" cy="14" r="6.8" fill="#ffc800" stroke="#cc7700" stroke-width="1.6"/><polygon points="12,10 13.1,12.5 15.8,12.8 13.8,14.6 14.3,17.2 12,15.9 9.7,17.2 10.2,14.6 8.2,12.8 10.9,12.5" fill="#fff5cc"/>`,
+    moon: `<path d="M19.5 14.5A8.2 8.2 0 0 1 9.5 4.5A8.5 8.5 0 1 0 19.5 14.5Z" fill="#a560e8" stroke="#7d3ec2" stroke-width="1.6" stroke-linejoin="round"/>`,
+    sun: `<circle cx="12" cy="12" r="5" fill="#ffc800" stroke="#d98200" stroke-width="1.6"/><path d="M12 2.5V5M12 19V21.5M2.5 12H5M19 12H21.5M5.3 5.3L7.1 7.1M16.9 16.9L18.7 18.7M18.7 5.3L16.9 7.1M7.1 16.9L5.3 18.7" stroke="#ffc800" stroke-width="2" stroke-linecap="round"/>`,
+    speaker: `<path d="M4 9.5H8L13.5 5V19L8 14.5H4V9.5Z" fill="#1cb0f6"/><path d="M16.5 8.5C17.8 9.6 18.5 10.7 18.5 12C18.5 13.3 17.8 14.4 16.5 15.5" stroke="#1cb0f6" stroke-width="2.2" stroke-linecap="round"/><path d="M19 6.2C20.9 7.8 21.8 9.8 21.8 12C21.8 14.2 20.9 16.2 19 17.8" stroke="#1cb0f6" stroke-width="2.2" stroke-linecap="round" opacity="0.7"/>`,
+    bulb: `<path d="M12 3A6 6 0 0 0 8.5 13.9C9.1 14.4 9.5 15.2 9.5 16H14.5C14.5 15.2 14.9 14.4 15.5 13.9A6 6 0 0 0 12 3Z" fill="#ffc800" stroke="#cc7700" stroke-width="1.5"/><rect x="9.5" y="17.2" width="5" height="2" rx="1" fill="#8fa3b5"/><rect x="10.2" y="19.8" width="3.6" height="1.8" rx="0.9" fill="#8fa3b5"/>`,
+    pencil: `<path d="M4 20L5.5 14.8L15.6 4.7C16.4 3.9 17.7 3.9 18.5 4.7L19.3 5.5C20.1 6.3 20.1 7.6 19.3 8.4L9.2 18.5L4 20Z" fill="#ff9600" stroke="#995200" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 6.3L17.7 10" stroke="#fff5cc" stroke-width="1.8"/>`,
+    book: `<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12V19.5H6.5A2.5 2.5 0 0 0 4 21V5.5Z" fill="#1cb0f6" stroke="#0c6da1" stroke-width="1.5"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H12V19.5H17.5A2.5 2.5 0 0 1 20 21V5.5Z" fill="#7dd3fc" stroke="#0c6da1" stroke-width="1.5"/>`,
+    bolt: `<polygon points="13.5,2.5 5.5,13 11.5,13 10.5,21.5 18.5,11 12.5,11" fill="#ff9600" stroke="#cc6b00" stroke-width="1.4" stroke-linejoin="round"/>`,
+    wardrobe: `<path d="M8 5L4 8.5L6.5 11.5L8 10V20H16V10L17.5 11.5L20 8.5L16 5C14.8 6.4 13.5 7 12 7C10.5 7 9.2 6.4 8 5Z" fill="#1cb0f6" stroke="#0c6da1" stroke-width="1.6" stroke-linejoin="round"/>`,
+    room: `<path d="M3.5 11L12 3.5L20.5 11V20.5H14.5V14.5H9.5V20.5H3.5V11Z" fill="#ff9600" stroke="#b85b00" stroke-width="1.6" stroke-linejoin="round"/><path d="M2 11.5L12 3L22 11.5" stroke="#ea2b2b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`,
+    cards: `<rect x="4" y="5" width="12" height="16" rx="3" transform="rotate(-8 10 13)" fill="#ddf4ff" stroke="#1cb0f6" stroke-width="1.8"/><rect x="8" y="3.5" width="12" height="16" rx="3" fill="#a560e8" stroke="#6d32b0" stroke-width="1.8"/><polygon points="14,7.5 15.2,10.2 18,10.5 15.8,12.4 16.4,15 14,13.6 11.6,15 12.2,12.4 10,10.5 12.8,10.2" fill="#ffc800"/>`,
+    trophy: `<path d="M6.5 4H17.5V9.5A5.5 5.5 0 0 1 6.5 9.5V4Z" fill="#ffc800" stroke="#996300" stroke-width="1.6"/><path d="M6.5 5.5H4A2 2 0 0 0 4 9.5H6.5M17.5 5.5H20A2 2 0 0 1 20 9.5H17.5" stroke="#996300" stroke-width="1.8" stroke-linecap="round"/><rect x="10.8" y="15" width="2.4" height="3.5" fill="#996300"/><rect x="8" y="18.5" width="8" height="2.5" rx="1.2" fill="#996300"/>`,
+    lock: `<rect x="5" y="10.5" width="14" height="10.5" rx="3" fill="#ff9600" stroke="#995200" stroke-width="1.6"/><path d="M8.5 10.5V7.5A3.5 3.5 0 0 1 15.5 7.5V10.5" stroke="#995200" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="15.5" r="1.5" fill="#fff5cc"/>`,
+    play: `<polygon points="7,4.5 20,12 7,19.5" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>`,
+    key: `<circle cx="8" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M12.5 12H20.5M17.5 12V16M20 12V15" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>`,
+    check: `<path d="M5 12.5L10 17.5L19.5 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,
+    write: `<path d="M4 19.5L5.5 14.5L15 5C15.8 4.2 17.1 4.2 17.9 5L19 6.1C19.8 6.9 19.8 8.2 19 9L9.5 18.5L4 19.5Z" fill="currentColor" opacity="0.9"/><path d="M14 20H20.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>`,
+    read: `<path d="M4 6A2.5 2.5 0 0 1 6.5 3.5H12V19.5H6.5A2.5 2.5 0 0 0 4 21V6Z" fill="currentColor" opacity="0.88"/><path d="M20 6A2.5 2.5 0 0 0 17.5 3.5H12V19.5H17.5A2.5 2.5 0 0 1 20 21V6Z" fill="currentColor" opacity="0.58"/>`,
+    u1: `<rect x="4" y="10" width="9" height="9" rx="2.5" fill="currentColor" opacity="0.95"/><rect x="11" y="5" width="9" height="9" rx="2.5" fill="currentColor" opacity="0.65"/><text x="8.5" y="17" text-anchor="middle" font-size="8" font-weight="900" fill="#2b6e00">2³</text>`,
+    u2: `<polygon points="12,3.5 20.5,19 3.5,19" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M8.5 19A4.5 4.5 0 0 1 13.5 14.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>`,
+    u3: `<circle cx="12" cy="12" r="8.5" fill="currentColor" opacity="0.32" stroke="currentColor" stroke-width="2.2"/><path d="M12 12L12 3.5A8.5 8.5 0 0 1 20.5 12Z" fill="currentColor"/>`
+  };
+  return s + (I[name] || I.play) + e;
+}
 function countSentences(t) {
   return String(t || '').replace(/\b[md]\.[md]\.c\./gi, 'mmc').split(/[.!?]+/).filter(x => x.trim().length > 2).length;
 }
@@ -1582,8 +2028,16 @@ function beaverSVG(mood = 'happy', size = 86, showOutfit = true) {
     : `<circle cx="40" cy="54" r="4.8" fill="#1d2238"/><circle cx="38.5" cy="52.3" r="1.7" fill="#fff"/>
        <circle cx="70" cy="54" r="4.8" fill="#1d2238"/><circle cx="68.5" cy="52.3" r="1.7" fill="#fff"/>`;
   const mouth = mood === 'think'
-    ? `<path d="M49 69 Q55 67 61 69" fill="none" stroke="#2b1e16" stroke-width="2.5" stroke-linecap="round"/>`
-    : `<path d="M44 65 Q49.5 72 55 67 Q60.5 72 66 65" fill="none" stroke="#2b1e16" stroke-width="2.5" stroke-linecap="round"/>`;
+    ? `<path d="M49 69 Q55 67 61 69" fill="none" stroke="#2b1e16" stroke-width="2.6" stroke-linecap="round"/>`
+    : `<path d="M44 65 Q49.5 72 55 67 Q60.5 72 66 65" fill="none" stroke="#2b1e16" stroke-width="2.6" stroke-linecap="round"/>`;
+  const brows = mood === 'celebrate'
+    ? `<path d="M34 42 Q40 37 46 41" fill="none" stroke="#4a2b13" stroke-width="2.4" stroke-linecap="round"/>
+       <path d="M64 41 Q70 37 76 42" fill="none" stroke="#4a2b13" stroke-width="2.4" stroke-linecap="round"/>`
+    : mood === 'think'
+      ? `<path d="M34 45 Q40 42 46 44" fill="none" stroke="#4a2b13" stroke-width="2.4" stroke-linecap="round"/>
+         <path d="M64 41 Q70 37 76 41" fill="none" stroke="#4a2b13" stroke-width="2.4" stroke-linecap="round"/>`
+      : `<path d="M35 43 Q40 40 45 43" fill="none" stroke="#4a2b13" stroke-width="2.1" stroke-linecap="round"/>
+         <path d="M65 43 Q70 40 75 43" fill="none" stroke="#4a2b13" stroke-width="2.1" stroke-linecap="round"/>`;
 
   // Outfit layers
   let bagSVG = '';
@@ -1655,13 +2109,15 @@ function beaverSVG(mood = 'happy', size = 86, showOutfit = true) {
       </g>
       <!-- Chubby beaver head -->
       <ellipse cx="55" cy="58" rx="33" ry="27" fill="#995c2b"/>
+      <ellipse cx="55" cy="40" rx="18" ry="8" fill="#b2703a" opacity="0.55"/>
       <!-- Cream muzzle & cheeks -->
       <ellipse cx="47" cy="69" rx="13" ry="11" fill="#f7e6cf"/>
       <ellipse cx="63" cy="69" rx="13" ry="11" fill="#f7e6cf"/>
       <ellipse cx="55" cy="72" rx="16" ry="11" fill="#f7e6cf"/>
       <!-- Blush -->
-      <ellipse cx="32" cy="66" rx="5" ry="2.8" fill="#ff9e80" opacity="0.5"/>
-      <ellipse cx="78" cy="66" rx="5" ry="2.8" fill="#ff9e80" opacity="0.5"/>
+      <ellipse cx="32" cy="66" rx="5.2" ry="3" fill="#ff9482" opacity="0.58"/>
+      <ellipse cx="78" cy="66" rx="5.2" ry="3" fill="#ff9482" opacity="0.58"/>
+      ${brows}
       <g class="bv-eyes">${happyEyes}</g>
       <!-- Two white front buck teeth -->
       <rect x="50.5" y="70" width="4.3" height="7.5" rx="1.4" fill="#ffffff" stroke="#2b1e16" stroke-width="1.3"/>
@@ -1686,32 +2142,36 @@ function beaverSVG(mood = 'happy', size = 86, showOutfit = true) {
 function roomSVG(owned) {
   const has = id => owned.includes(id);
   return `<svg viewBox="0 0 360 220" width="100%" aria-label="Quarto ${M().de}">
-    <!-- Wall & Floor -->
-    <rect x="0" y="0" width="360" height="148" rx="14" fill="#dce4ff"/>
+    <!-- Wall, Baseboard & Wood Floor -->
+    <rect x="0" y="0" width="360" height="148" rx="14" fill="#dcebff"/>
+    <rect x="0" y="142" width="360" height="6" fill="#c3d4f0"/>
     <rect x="0" y="148" width="360" height="72" rx="0" fill="#e6cfa8"/>
-    <line x1="0" y1="148" x2="360" y2="148" stroke="#c3a77b" stroke-width="3"/>
-    <!-- Window -->
-    <rect x="135" y="18" width="90" height="66" rx="8" fill="#8fd3ff" stroke="#5b6ea8" stroke-width="4"/>
-    <line x1="180" y1="18" x2="180" y2="84" stroke="#5b6ea8" stroke-width="3"/>
-    <line x1="135" y1="51" x2="225" y2="51" stroke="#5b6ea8" stroke-width="3"/>
+    <path d="M0 166 H360 M0 186 H360 M0 206 H360 M90 148 V166 M240 148 V166 M160 166 V186 M310 166 V186 M70 186 V206 M215 186 V206" stroke="#d5bc92" stroke-width="1.4" opacity="0.7"/>
+    <line x1="0" y1="148" x2="360" y2="148" stroke="#b99b6b" stroke-width="3"/>
+    <!-- Window with Sun & Cloud -->
+    <rect x="135" y="18" width="90" height="66" rx="8" fill="#8fd3ff" stroke="#4f6d9a" stroke-width="4"/>
     <circle cx="204" cy="34" r="9" fill="#ffe169"/>
+    <path d="M148 64 Q156 54 166 59 Q173 53 180 62 Z" fill="#ffffff" opacity="0.88"/>
+    <line x1="180" y1="18" x2="180" y2="84" stroke="#4f6d9a" stroke-width="3"/>
+    <line x1="135" y1="51" x2="225" y2="51" stroke="#4f6d9a" stroke-width="3"/>
     <!-- Rug -->
-    ${has('rug') ? `<ellipse cx="180" cy="186" rx="88" ry="22" fill="#4454c7" opacity="0.82"/><ellipse cx="180" cy="186" rx="68" ry="14" fill="#8294ff" opacity="0.7"/>` : ''}
+    ${has('rug') ? `<ellipse cx="180" cy="186" rx="90" ry="22" fill="#1cb0f6" opacity="0.86"/><ellipse cx="180" cy="186" rx="68" ry="14" fill="#7dd3fc" opacity="0.78"/>` : ''}
     <!-- Poster -->
-    ${has('poster') ? `<rect x="26" y="24" width="54" height="64" rx="6" fill="#fff4d1" stroke="#b85f00" stroke-width="3"/><text x="53" y="54" text-anchor="middle" font-size="22" font-weight="800" fill="#4454c7">π 2³</text><text x="53" y="76" text-anchor="middle" font-size="11" font-weight="700" fill="#1d8a52">MX6</text>` : ''}
+    ${has('poster') ? `<rect x="26" y="24" width="54" height="64" rx="8" fill="#fff5cc" stroke="#d99900" stroke-width="3"/><text x="53" y="54" text-anchor="middle" font-size="22" font-weight="800" fill="#1cb0f6">π 2³</text><text x="53" y="76" text-anchor="middle" font-size="11" font-weight="800" fill="#43a300">MX6</text>` : ''}
     <!-- Bookshelf -->
-    ${has('shelf') ? `<rect x="274" y="24" width="66" height="92" rx="6" fill="#a86d3b"/><rect x="280" y="34" width="12" height="24" fill="#e55"/><rect x="294" y="38" width="12" height="20" fill="#3a8"/><rect x="308" y="32" width="14" height="26" fill="#4454c7"/><rect x="280" y="72" width="14" height="24" fill="#f5b70a"/><rect x="296" y="76" width="14" height="20" fill="#6b4fb8"/>` : ''}
-    <!-- Desk & Lamp -->
-    ${has('desk') ? `<rect x="22" y="122" width="84" height="10" rx="3" fill="#8b5a2b"/><rect x="28" y="132" width="8" height="36" fill="#6d441f"/><rect x="92" y="132" width="8" height="36" fill="#6d441f"/>` : ''}
-    ${has('lamp') ? `<rect x="78" y="116" width="16" height="6" rx="2" fill="#4454c7"/><line x1="86" y1="116" x2="86" y2="96" stroke="#4454c7" stroke-width="3"/><polygon points="74,96 98,96 92,82 80,82" fill="#ffcc3d"/>` : ''}
+    ${has('shelf') ? `<rect x="274" y="24" width="66" height="92" rx="6" fill="#a86d3b"/><rect x="280" y="34" width="12" height="24" rx="2" fill="#ea2b2b"/><rect x="294" y="38" width="12" height="20" rx="2" fill="#58cc02"/><rect x="308" y="32" width="14" height="26" rx="2" fill="#1cb0f6"/><rect x="280" y="72" width="14" height="24" rx="2" fill="#ffc800"/><rect x="296" y="76" width="14" height="20" rx="2" fill="#a560e8"/>` : ''}
+    <!-- Floor shadow & Desk -->
+    ${has('desk') ? `<ellipse cx="64" cy="170" rx="44" ry="6" fill="rgba(0,0,0,0.12)"/><rect x="22" y="122" width="84" height="10" rx="3" fill="#8b5a2b"/><rect x="28" y="132" width="8" height="36" fill="#6d441f"/><rect x="92" y="132" width="8" height="36" fill="#6d441f"/>` : ''}
+    ${has('lamp') ? `<polygon points="78,96 94,96 116,138 56,138" fill="#ffe885" opacity="0.42"/><rect x="78" y="116" width="16" height="6" rx="2" fill="#1cb0f6"/><line x1="86" y1="116" x2="86" y2="96" stroke="#1cb0f6" stroke-width="3"/><polygon points="74,96 98,96 92,82 80,82" fill="#ffc800"/>` : ''}
     <!-- Plant -->
-    ${has('plant') ? `<polygon points="116,158 134,158 131,138 119,138" fill="#c25e34"/><ellipse cx="120" cy="128" rx="9" ry="13" fill="#1d8a52"/><ellipse cx="131" cy="126" rx="8" ry="12" fill="#2aa868"/>` : ''}
+    ${has('plant') ? `<ellipse cx="125" cy="160" rx="13" ry="4" fill="rgba(0,0,0,0.12)"/><polygon points="116,158 134,158 131,138 119,138" fill="#c25e34"/><ellipse cx="120" cy="128" rx="9" ry="13" fill="#43a300"/><ellipse cx="131" cy="126" rx="8" ry="12" fill="#58cc02"/>` : ''}
     <!-- DREAM ITEMS -->
-    ${has('dream_aqua') ? `<rect x="24" y="92" width="50" height="30" rx="5" fill="#70d6ff" stroke="#2f6fd6" stroke-width="3"/><ellipse cx="42" cy="108" rx="6" ry="3.5" fill="#ff7b00"/><polygon points="36,108 32,104 32,112" fill="#ff7b00"/><ellipse cx="58" cy="104" rx="5" ry="3" fill="#ffcc3d"/>` : ''}
-    ${has('dream_tele') ? `<line x1="242" y1="158" x2="230" y2="122" stroke="#333" stroke-width="3"/><line x1="242" y1="158" x2="254" y2="122" stroke="#333" stroke-width="3"/><rect x="218" y="102" width="46" height="12" rx="4" transform="rotate(-24 240 108)" fill="#f5b70a" stroke="#222" stroke-width="2"/>` : ''}
+    ${has('dream_aqua') ? `<rect x="24" y="92" width="50" height="30" rx="5" fill="#70d6ff" stroke="#1cb0f6" stroke-width="3"/><ellipse cx="42" cy="108" rx="6" ry="3.5" fill="#ff9600"/><polygon points="36,108 32,104 32,112" fill="#ff9600"/><ellipse cx="58" cy="104" rx="5" ry="3" fill="#ffc800"/>` : ''}
+    ${has('dream_tele') ? `<line x1="242" y1="158" x2="230" y2="122" stroke="#334155" stroke-width="3"/><line x1="242" y1="158" x2="254" y2="122" stroke="#334155" stroke-width="3"/><rect x="218" y="102" width="46" height="12" rx="4" transform="rotate(-24 240 108)" fill="#ffc800" stroke="#334155" stroke-width="2"/>` : ''}
     ${has('dream_piano') ? `<rect x="266" y="120" width="76" height="44" rx="6" fill="#22263a"/><rect x="272" y="138" width="64" height="14" rx="2" fill="#fff"/><rect x="280" y="138" width="6" height="8" fill="#222"/><rect x="292" y="138" width="6" height="8" fill="#222"/><rect x="310" y="138" width="6" height="8" fill="#222"/><rect x="322" y="138" width="6" height="8" fill="#222"/>` : ''}
-    ${has('dream_console') ? `<rect x="148" y="156" width="64" height="16" rx="8" fill="#2e3b9e"/><circle cx="162" cy="164" r="4" fill="#ffcc3d"/><circle cx="198" cy="164" r="3" fill="#52cc8a"/><circle cx="190" cy="164" r="3" fill="#ff7b54"/>` : ''}
-    <!-- Mascot sitting in room -->
+    ${has('dream_console') ? `<rect x="148" y="156" width="64" height="16" rx="8" fill="#1cb0f6"/><circle cx="162" cy="164" r="4" fill="#ffc800"/><circle cx="198" cy="164" r="3" fill="#58cc02"/><circle cx="190" cy="164" r="3" fill="#ff4b4b"/>` : ''}
+    <!-- Mascot shadow & sitting in room -->
+    <ellipse cx="180" cy="176" rx="28" ry="6" fill="rgba(0,0,0,0.14)"/>
     <g class="beaver mood-happy" transform="translate(135, 92) scale(0.82)">${beaverSVG('happy', 110, true).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g>
   </svg>`;
 }
@@ -2418,7 +2878,7 @@ const UNITS = [
             say: 'Para multiplicar duas frações, não precisas do mesmo denominador! Basta multiplicar numerador com numerador e denominador com denominador.',
             html: `${words([
               ['Multiplicação', `${frac('a', 'b')} × ${frac('c', 'd')} = ${frac('a × c', 'b × d')}`],
-              ['Potência', `(${frac('a', 'b')})<sup>n</sup> = ${frac('a<sup>n</sup>', 'b<sup>n</sup>')}`]
+              ['Potência', `${fracParen('a', 'b', 'n')} = ${frac('a<sup>n</sup>', 'b<sup>n</sup>')}`]
             ])}
             <div class="rule good"><p class="t">💡 Truque ${'${M().de}'}</p><p>Na matemática, a palavra <b>"de"</b> significa <b>vezes (×)</b>!<br>Ex.: <b>${frac(1, 2)} de ${frac(3, 5)}</b> = ${frac(1, 2)} × ${frac(3, 5)} = <b>${frac(3, 10)}</b>!</p></div>`
           }
@@ -2428,8 +2888,8 @@ const UNITS = [
           { q: `Calcula: ${frac(1, 2)} × ${frac(3, 5)}.`, pt: '1 × 3 em cima, 2 × 5 em baixo.', o: [frac(3, 10), frac(4, 7), frac(3, 7)], a: 0, ex: `${frac(1 * 3, 2 * 5)} = <b>${frac(3, 10)}</b>.` },
           { q: `Calcula: <b>3 × ${frac(2, 7)}</b>.`, pt: 'Multiplica 3 pelo numerador (2) e mantém o 7.', o: [frac(6, 7), frac(6, 21), frac(5, 7)], a: 0, ex: `3 × ${frac(2, 7)} = <b>${frac(6, 7)}</b>.` },
           { type: 'type', q: `A turma tem <b>20 alunos</b> e ${frac(3, 5)} são raparigas. Quantas raparigas há na turma?`, pt: '(3 × 20) ÷ 5 = 60 ÷ 5.', a: ['12'], ex: `${frac(3, 5)} × 20 = ${frac(60, 5)} = <b>12</b> raparigas.` },
-          { q: `Calcula a potência: <b>(${frac(2, 3)})<sup>2</sup></b>.`, pt: 'Eleva o 2 ao quadrado e o 3 ao quadrado!', o: [frac(4, 9), frac(4, 6), frac(2, 9)], a: 0, ex: `${frac('2²', '3²')} = <b>${frac(4, 9)}</b>.` },
-          { q: `Calcula a potência: <b>(${frac(1, 2)})<sup>3</sup></b>.`, pt: '1³ = 1 e 2³ = 8.', o: [frac(1, 6), frac(1, 8), frac(3, 6)], a: 1, ex: `${frac('1³', '2³')} = <b>${frac(1, 8)}</b>.` },
+          { q: `Calcula a potência: <b>${fracParen(2, 3, 2)}</b>.`, pt: 'Eleva o 2 ao quadrado e o 3 ao quadrado!', o: [frac(4, 9), frac(4, 6), frac(2, 9)], a: 0, ex: `${frac('2²', '3²')} = <b>${frac(4, 9)}</b>.` },
+          { q: `Calcula a potência: <b>${fracParen(1, 2, 3)}</b>.`, pt: '1³ = 1 e 2³ = 8.', o: [frac(1, 6), frac(1, 8), frac(3, 6)], a: 1, ex: `${frac('1³', '2³')} = <b>${frac(1, 8)}</b>.` },
           { q: `O João comeu ${frac(2, 3)} de ${frac(1, 2)} pizza. Que parte da pizza comeu (irredutível)?`, pt: 'Faz 2/3 × 1/2 = 2/6 e simplifica por 2.', o: [frac(1, 3), frac(2, 5), frac(1, 2)], a: 0, ex: `${frac(2, 6)} = <b>${frac(1, 3)}</b> da pizza.` },
           { type: 'type', q: `A Paula tinha <b>30 amêndoas</b> e comeu ${frac(1, 5)}. Quantas amêndoas comeu?`, pt: '30 ÷ 5 = ?', a: ['6'], ex: `${frac(1, 5)} × 30 = <b>6</b> amêndoas.` },
           { q: `Qual é o valor de <b>${frac(4, 5)} × ${frac(5, 4)}</b>?`, pt: 'São números inversos um do outro!', o: ['0', '1', frac(9, 20)], a: 1, ex: `${frac(20, 20)} = <b>1</b> (o produto de inversos é sempre 1!).` }
@@ -2741,7 +3201,7 @@ function genDynamicUnitQs(uId) {
     { _isDyn: true, q: `Calcula: <b>1 − ${frac(sub1[1], sub1[0])}</b>.`, pt: `Escreve 1 como ${sub1[0]}/${sub1[0]}.`, o: [frac(sub1[2], sub1[0]), frac(1, sub1[0]), frac(sub1[1], sub1[0])], a: 0, ex: `${frac(sub1[0], sub1[0])} − ${frac(sub1[1], sub1[0])} = <b>${frac(sub1[2], sub1[0])}</b>.` },
     { _isDyn: true, q: `Calcula: ${frac(mul[0], mul[1])} × ${frac(mul[2], mul[3])}.`, pt: 'Multiplica numerador com numerador e denominador com denominador.', o: [frac(mul[4], mul[5]), frac(mul[6], mul[7]), frac(mul[1], mul[3])], a: 0, ex: `Cima × cima e baixo × baixo → <b>${frac(mul[4], mul[5])}</b>.` },
     { _isDyn: true, type: 'type', q: `Calcula <b>${frac(ofQ[0], ofQ[1])} de ${ofQ[2]}</b>.`, pt: `Calcula (${ofQ[0]} × ${ofQ[2]}) ÷ ${ofQ[1]}.`, a: [String(ofQ[3])], ex: `${frac(ofQ[0], ofQ[1])} × ${ofQ[2]} = <b>${ofQ[3]}</b>.` },
-    { _isDyn: true, q: `Calcula a potência: <b>(${frac(powF[0], powF[1])})<sup>2</sup></b>.`, pt: 'Eleva o numerador ao quadrado e o denominador ao quadrado.', o: [frac(powF[2], powF[3]), frac(powF[2], powF[4]), frac(powF[0], powF[3])], a: 0, ex: `<b>${frac(powF[2], powF[3])}</b>.` },
+    { _isDyn: true, q: `Calcula a potência: <b>${fracParen(powF[0], powF[1], 2)}</b>.`, pt: 'Eleva o numerador ao quadrado e o denominador ao quadrado.', o: [frac(powF[2], powF[3]), frac(powF[2], powF[4]), frac(powF[0], powF[3])], a: 0, ex: `<b>${frac(powF[2], powF[3])}</b>.` },
     { _isDyn: true, q: `Qual é o <b>inverso</b> de ${frac(invF[0], invF[1])}?`, pt: 'Troca cima com baixo!', o: [frac(invF[1], invF[0]), frac(1, invF[1]), frac(invF[0], 1)], a: 0, ex: `O inverso de ${frac(invF[0], invF[1])} é <b>${frac(invF[1], invF[0])}</b>.` }
   ];
 }
@@ -2949,6 +3409,7 @@ function startQuiz(uId, sId, qs, mode = 'normal', restore = null) {
   V.secId = sId;
   V.qList = (restore && Array.isArray(restore.qList)) ? restore.qList : qs.map(prepQuestion);
   V.qMode = mode;
+  V.qCombo = 0;
   V.qIdx = restore ? restore.qIdx : 0;
   V.firstTryOk = restore ? restore.firstTryOk : 0;
   V.missedIdxs = restore ? (restore.missedIdxs || []) : [];
@@ -3051,7 +3512,7 @@ function answerMC(idx) {
   if (idx === q.a) {
     chime(true);
     const first = !V.curTried;
-    if (first) V.firstTryOk++;
+    if (first) { V.firstTryOk++; V.qCombo = (V.qCombo || 0) + 1; } else { V.qCombo = 0; }
     V.curDone = true;
     V.curOk = true;
     V.fbType = 'ok';
@@ -3062,6 +3523,7 @@ function answerMC(idx) {
     focusNextIfDesktop();
   } else {
     chime(false);
+    V.qCombo = 0;
     if (!V.curTried) {
       V.curTried = true;
       V.missedIdxs.push(V.qIdx);
@@ -3098,7 +3560,7 @@ function checkTypeAnswer() {
   if (targets.includes(userN)) {
     chime(true);
     const first = !V.curTried;
-    if (first) V.firstTryOk++;
+    if (first) { V.firstTryOk++; V.qCombo = (V.qCombo || 0) + 1; } else { V.qCombo = 0; }
     V.curDone = true;
     V.curOk = true;
     V.fbType = 'ok';
@@ -3123,6 +3585,7 @@ function checkTypeAnswer() {
   }
 
   chime(false);
+  V.qCombo = 0;
   if (!V.curTried) {
     V.curTried = true;
     V.missedIdxs.push(V.qIdx);
@@ -3222,7 +3685,7 @@ function checkOrderAnswer() {
   if (firstWrong === -1) {
     chime(true);
     const first = !V.curTried;
-    if (first) V.firstTryOk++;
+    if (first) { V.firstTryOk++; V.qCombo = (V.qCombo || 0) + 1; } else { V.qCombo = 0; }
     V.curDone = true;
     V.curOk = true;
     V.ordStatus = { firstWrong: -1 };
@@ -3234,6 +3697,7 @@ function checkOrderAnswer() {
     focusNextIfDesktop();
   } else {
     chime(false);
+    V.qCombo = 0;
     V.ordStatus = { firstWrong };
     if (!V.curTried) {
       V.curTried = true;
@@ -3350,6 +3814,7 @@ function finishQuiz() {
   checkBadges();
   saveState();
   fanfare(stars);
+  if (stars >= 3 || (sec && sec.isMix)) spawnConfetti(32);
 
   const gameKey = `${V.secId || 'desafios'}:${todayKey()}`;
   const canPlayGame = !S.gamePlayed[gameKey] && (stars >= 2 || recoveryBonus || V.qMode === 'desafios');
@@ -3462,6 +3927,7 @@ function flipMemCard(id) {
         checkBadges();
         saveState();
         fanfare(3);
+        spawnConfetti(28);
       } else {
         chime(true);
       }
@@ -3495,6 +3961,7 @@ function popBalloon(id) {
       checkBadges();
       saveState();
       fanfare(3);
+      spawnConfetti(28);
     } else {
       chime(true);
     }
@@ -3527,6 +3994,7 @@ function spinWheel() {
     checkBadges();
     saveState();
     fanfare(3);
+    spawnConfetti(28);
     render();
   }, 2450);
 }
@@ -3675,10 +4143,10 @@ function renderTopChips(showBack, backFn = 'goHome()') {
   return `<div class="topbar">
     ${showBack ? `<button class="sm-btn" onclick="${backFn}">← Voltar</button>` : '<span></span>'}
     <div class="chips">
-      <span class="chip" title="Dias seguidos e escudos">🔥 ${S.streak}d ${S.shields ? '🛡️' + S.shields : ''}</span>
-      <span class="chip" title="Moedas">🪙 ${S.coins}</span>
-      <button class="chip chip-btn" onclick="V.screen='badges';render()" title="Medalhas">🏅 ${S.badges.length}/${BADGES.length}</button>
-      <button class="chip chip-btn" onclick="toggleTheme()" aria-label="Mudar tema">${isDark ? '☀️' : '🌙'}</button>
+      <span class="chip" title="Dias seguidos e escudos">${iconSVG('flame', 18)} <span>${S.streak}d</span> ${S.shields ? `${iconSVG('shield', 18)} <span>${S.shields}</span>` : ''}</span>
+      <span class="chip" title="Moedas">${iconSVG('coin', 18)} <span id="coinVal">${S.coins}</span></span>
+      <button class="chip chip-btn" onclick="V.screen='badges';render()" title="Medalhas">${iconSVG('medal', 18)} <span>${S.badges.length}/${BADGES.length}</span></button>
+      <button class="chip chip-btn" onclick="toggleTheme()" aria-label="Mudar tema">${iconSVG(isDark ? 'sun' : 'moon', 18)}</button>
     </div>
   </div>`;
 }
@@ -3711,32 +4179,62 @@ function pokeBento(btn, context = 'home') {
   pokeIdx++;
 }
 
+function findNextHomeAction() {
+  const open = UNITS.filter(u => S.unlockedUnits[u.id]);
+  if (!open.length) return null;
+  for (const u of open) {
+    for (const s of u.sections) {
+      const sv = getQSave(u.id, s.id);
+      if (sv && sv.qIdx < sv.total) return { uId: u.id, sId: s.id, label: `Continuar: ${s.en}` };
+    }
+    const mixId = `${u.id}_mix`;
+    const msv = getQSave(u.id, mixId);
+    if (msv && msv.qIdx < msv.total) return { uId: u.id, sId: mixId, label: `Continuar: Teste final (${u.title})` };
+  }
+  for (const u of open) {
+    for (const s of u.sections) {
+      const done = s.kind === 'write' ? (S.writings[s.id] && S.writings[s.id].prizeWon) : !!S.scores[s.id];
+      if (!done) return { uId: u.id, sId: s.id, label: `Praticar: ${s.en}` };
+    }
+    const mixId = `${u.id}_mix`;
+    if (!S.scores[mixId]) return { uId: u.id, sId: mixId, label: `Fazer Teste final (${u.title})` };
+  }
+  const lastU = open[open.length - 1];
+  return { uId: lastU.id, sId: `${lastU.id}_mix`, label: `Desafio extra: Teste final (${lastU.title})` };
+}
+
 function renderHome() {
   const m = M();
   const openUnits = UNITS.filter(u => S.unlockedUnits[u.id]);
   const lockedUnits = UNITS.filter(u => !S.unlockedUnits[u.id]);
   const desCount = activeDesafiosList().length;
+  const nextAct = findNextHomeAction();
 
   let html = renderTopChips(false);
+  html += `<div class="home-grid"><div class="home-main">`;
 
-  // Compact Hero
+  // Illustrated Duolingo-style Hero Banner
   html += `<div class="card hero">
-    <button type="button" class="bento-tap" onclick="pokeBento(this,'home')" aria-label="Cumprimentar ${m.art} ${m.name}" title="Toca em mim!">${beaverSVG('happy', 84, true)}</button>
-    <div class="hero-info">
-      <span class="pill">6.º Ano • MX6</span>
-      <h1>Matemática ${m.com}</h1>
-      <div class="greet" id="herogreet">Olá${hiName()}! Sou ${m.art} <b>${m.name}</b>. Vamos construir e treinar com calma e sem pressas!</div>
+    <div class="hero-top">
+      <div class="mascot-medallion">
+        <button type="button" class="bento-tap" onclick="pokeBento(this,'home')" aria-label="Cumprimentar ${m.art} ${m.name}" title="Toca em mim!">${beaverSVG('happy', 84, true)}</button>
+      </div>
+      <div class="hero-info">
+        <span class="pill">6.º Ano • MX6</span>
+        <h1>Matemática ${m.com}</h1>
+        <div class="greet" id="herogreet">Olá${hiName()}! Sou ${m.art} <b>${m.name}</b>. Vamos construir e treinar com calma e sem pressas!</div>
+      </div>
     </div>
+    ${nextAct ? `<button class="big green hero-cta" onclick="openSection('${nextAct.uId}','${nextAct.sId}')">${iconSVG('play', 20)} <span>${esc(nextAct.label)}</span></button>` : ''}
   </div>`;
 
   // Open Units
   html += `<div class="sec-h">Unidades Abertas</div><div id="unitsList">`;
-  openUnits.forEach((u, idx) => {
+  openUnits.forEach(u => {
     const p = unitProgress(u);
     const pct = Math.round((p.done / p.total) * 100);
-    const feat = idx === openUnits.length - 1 ? ' featured' : '';
-    html += `<button class="sec${feat}" onclick="openUnit('${u.id}')">
-      <div class="sec-ic">${u.n}</div>
+    html += `<button class="sec unit-card ${u.id}" onclick="openUnit('${u.id}')">
+      <div class="sec-ic">${iconSVG(u.id, 28)}</div>
       <div class="sec-body">
         <div class="sec-title">${u.title}: ${u.name}</div>
         <div class="sec-sub">${u.desc}</div>
@@ -3749,11 +4247,22 @@ function renderHome() {
   });
   html += `</div>`;
 
-  // Mais section (Desafios + 2x2 grid)
-  html += `<div class="sec-h">Mais</div>`;
+  // Locked Units Collapsible
+  if (lockedUnits.length) {
+    html += `<details class="lockedwrap" ${V.lockedOpen ? 'open' : ''} ontoggle="V.lockedOpen=this.open"><summary><span>${iconSVG('lock', 18)} Próximas unidades (${lockedUnits.length})</span></summary><div class="mt8">`;
+    lockedUnits.forEach(u => {
+      html += `<div class="sec locked"><div class="sec-ic">${iconSVG('lock', 22)}</div><div class="sec-body"><div class="sec-title">${u.title}: ${u.name}</div><div class="sec-sub">${u.desc} • Os pais podem desbloquear na Área dos pais.</div></div></div>`;
+    });
+    html += `</div></details>`;
+  }
+
+  html += `</div><div class="home-side">`;
+
+  // Mais section (Desafios + Live Room Mini + 2x2 grid)
+  html += `<div class="sec-h" style="margin-top:4px">O teu espaço</div>`;
   if (desCount > 0) {
     html += `<button class="sec featured" onclick="startDesafios()">
-      <div class="sec-ic" style="background:var(--try-soft);color:var(--try)">⚡</div>
+      <div class="sec-ic" style="background:var(--try-soft);color:var(--try)">${iconSVG('bolt', 26)}</div>
       <div class="sec-body">
         <div class="sec-title">Desafios <span class="badge-mini">${desCount} por treinar</span></div>
         <div class="sec-sub">Acerta 2 vezes seguidas à primeira para dominar!</div>
@@ -3761,21 +4270,20 @@ function renderHome() {
     </button>`;
   }
 
-  html += `<div class="grid2" id="moreGrid">
-    <button class="tile" onclick="V.screen='wardrobe';render()"><span class="emo">🧢</span><span class="lbl">Guarda-roupa</span><span class="sub">${S.wardrobeOwned.length - 1}/${SHOP_WARDROBE.length} itens</span></button>
-    <button class="tile" onclick="V.screen='room';render()"><span class="emo">🏠</span><span class="lbl">Quarto</span><span class="sub">${S.roomOwned.length}/${SHOP_ROOM.length + 2} itens</span></button>
-    <button class="tile" onclick="V.screen='cards';V.packResult=null;render()"><span class="emo">🃏</span><span class="lbl">Cartas</span><span class="sub">${S.cardsOwned.length}/${FACT_CARDS.length} cartas</span></button>
-    <button class="tile" onclick="V.screen='badges';render()"><span class="emo">🏅</span><span class="lbl">Medalhas</span><span class="sub">${S.badges.length}/${BADGES.length} ganhas</span></button>
-  </div>`;
+  html += `<button type="button" class="room-mini" onclick="V.screen='room';render()">
+    <div class="room-mini-hd">
+      <span>${iconSVG('room', 20)} Quarto ${m.de}</span>
+      <span class="badge-mini prog">${S.roomOwned.length}/${SHOP_ROOM.length + 2} itens →</span>
+    </div>
+    <div class="vis-box" style="margin:0;padding:4px">${roomSVG(S.roomOwned)}</div>
+  </button>`;
 
-  // Locked Units Collapsible
-  if (lockedUnits.length) {
-    html += `<details class="lockedwrap" ${V.lockedOpen ? 'open' : ''} ontoggle="V.lockedOpen=this.open"><summary>🔒 Próximas unidades (${lockedUnits.length})</summary><div class="mt8">`;
-    lockedUnits.forEach(u => {
-      html += `<div class="sec locked"><div class="sec-ic">🔒</div><div class="sec-body"><div class="sec-title">${u.title}: ${u.name}</div><div class="sec-sub">${u.desc} • Os pais podem desbloquear na Área dos pais.</div></div></div>`;
-    });
-    html += `</div></details>`;
-  }
+  html += `<div class="grid2" id="moreGrid">
+    <button class="tile" onclick="V.screen='wardrobe';render()"><span class="emo">${iconSVG('wardrobe', 34)}</span><span class="lbl">Guarda-roupa</span><span class="sub">${S.wardrobeOwned.length - 1}/${SHOP_WARDROBE.length} itens</span></button>
+    <button class="tile" onclick="V.screen='room';render()"><span class="emo">${iconSVG('room', 34)}</span><span class="lbl">Quarto</span><span class="sub">${S.roomOwned.length}/${SHOP_ROOM.length + 2} itens</span></button>
+    <button class="tile" onclick="V.screen='cards';V.packResult=null;render()"><span class="emo">${iconSVG('cards', 34)}</span><span class="lbl">Cartas</span><span class="sub">${S.cardsOwned.length}/${FACT_CARDS.length} cartas</span></button>
+    <button class="tile" onclick="V.screen='badges';render()"><span class="emo">${iconSVG('medal', 34)}</span><span class="lbl">Medalhas</span><span class="sub">${S.badges.length}/${BADGES.length} ganhas</span></button>
+  </div>`;
 
   // Audio & Help Options Drawer
   html += `<details class="optdrawer" id="optDrawer" ${V.optOpen ? 'open' : ''} ontoggle="V.optOpen=this.open"><summary>⚙️ Opções de ajuda e som</summary>
@@ -3815,7 +4323,8 @@ function renderHome() {
   </details>`;
 
   // Parents button
-  html += `<button class="big sec-btn" onclick="V.screen='parents';V.pinAuthed=false;V.pinEntry='';V.pinMsg='';render()">🔒 Área dos pais</button>`;
+  html += `<button class="big sec-btn" onclick="V.screen='parents';V.pinAuthed=false;V.pinEntry='';V.pinMsg='';render()">${iconSVG('lock', 20)} <span>Área dos pais</span></button>`;
+  html += `</div></div>`;
   return html;
 }
 
@@ -3825,50 +4334,77 @@ function renderUnit() {
   const p = unitProgress(u);
   const pct = Math.round((p.done / p.total) * 100);
   let html = renderTopChips(true, 'goHome()');
-  html += `<div class="card soft">
-    <span class="pill">${u.title}</span>
-    <h2>${u.name}</h2>
-    <p class="muted mt8" style="margin-bottom:0">${u.desc}</p>
-    <div class="mbar-row mt8"><div class="mbar"><i style="width:${pct}%"></i></div><span class="mbar-txt">${p.done}/${p.total}</span></div>
+  html += `<div class="unit-banner ${u.id}">
+    <div class="ub-ic">${iconSVG(u.id, 34)}</div>
+    <div style="flex:1;min-width:0">
+      <h2>${u.title}: ${u.name}</h2>
+      <p>${u.desc}</p>
+      <div class="mbar-row mt8"><div class="mbar"><i style="width:${pct}%"></i></div><span class="mbar-txt">${p.done}/${p.total}</span></div>
+    </div>
   </div>`;
 
-  const secCard = s => {
+  // Build ordered Duolingo Winding Adventure Path
+  const pathItems = [];
+  u.sections.filter(s => s.kind === 'chunked').forEach(s => pathItems.push({ grp: 'Palavras-chave', s, ic: 'key' }));
+  u.sections.filter(s => !s.kind && !s.story).forEach(s => pathItems.push({ grp: 'Aprender e Praticar', s, ic: 'play' }));
+  u.sections.filter(s => !!s.story).forEach(s => pathItems.push({ grp: 'Leitura', s, ic: 'read' }));
+  u.sections.filter(s => s.kind === 'write').forEach(s => pathItems.push({ grp: 'Escrever', s, ic: 'write' }));
+  pathItems.push({
+    grp: 'Desafio Final',
+    isBoss: true,
+    ic: 'trophy',
+    s: { id: `${u.id}_mix`, en: 'Teste final', pt: '12 perguntas misturadas de toda a unidade' }
+  });
+
+  let nextIdx = pathItems.findIndex(it => {
+    const s = it.s;
+    const sv = getQSave(u.id, s.id);
+    if (sv && sv.qIdx < sv.total) return true;
+    const done = s.kind === 'write' ? (S.writings[s.id] && S.writings[s.id].prizeWon) : !!S.scores[s.id];
+    return !done;
+  });
+  if (nextIdx === -1) nextIdx = pathItems.length - 1;
+
+  html += `<div class="path-companion">
+    ${beaverSVG('happy', 58, true)}
+    <div>
+      <div style="font-family:var(--font-display);font-weight:800;font-size:17px">Trilho ${M().de}${hiName()}</div>
+      <div class="muted" style="font-size:14px;line-height:1.35">Segue os degraus pelo caminho e desbloqueia estrelas até ao Teste final!</div>
+    </div>
+  </div>`;
+
+  const offsets = [0, 38, 48, 38, 0, -38, -48, -38];
+  html += `<div class="path-wrap">`;
+  let lastGrp = '';
+  pathItems.forEach((it, idx) => {
+    const s = it.s;
     const sc = S.scores[s.id];
     const wr = S.writings[s.id];
     const paused = getQSave(u.id, s.id);
-    const done = s.kind === 'write' ? (wr && wr.prizeWon) : !!sc;
-    return `<button class="sec${done ? ' done-ic' : ''}" onclick="openSection('${u.id}','${s.id}')">
-      <div class="sec-ic">${s.ic}</div>
-      <div class="sec-body">
-        <div class="sec-title">${s.en} ${paused && paused.qIdx < paused.total ? `<span class="badge-mini prog">Em curso (${paused.qIdx}/${paused.total})</span>` : ''}</div>
-        <div class="sec-sub">${s.pt}</div>
+    const done = s.kind === 'write' ? !!(wr && wr.prizeWon) : !!sc;
+    const isNext = idx === nextIdx;
+    const ox = it.isBoss ? 0 : offsets[idx % offsets.length];
+    if (it.grp !== lastGrp) {
+      lastGrp = it.grp;
+      html += `<div class="path-group-pill">${it.grp}</div>`;
+    }
+    let nodeCls = `path-node ${u.id}`;
+    if (done) nodeCls += ' done';
+    if (isNext) nodeCls += ' next';
+    if (it.isBoss) nodeCls += ' boss';
+    const clickFn = it.isBoss ? `openUnitTest('${u.id}')` : `openSection('${u.id}','${s.id}')`;
+    html += `<div class="path-row" style="--ox:${ox}px">
+      ${isNext ? `<div class="path-pill">${paused && paused.qIdx < paused.total ? 'CONTINUAR' : 'COMEÇAR!'}</div>` : ''}
+      <button type="button" class="${nodeCls}" onclick="${clickFn}" aria-label="${escAttr(s.en)}">
+        ${iconSVG(done && !it.isBoss ? 'check' : it.ic, it.isBoss ? 34 : 28)}
+      </button>
+      <div class="path-caption">
+        <div class="ptit">${s.en}</div>
+        <div class="psub">${paused && paused.qIdx < paused.total ? `<span class="badge-mini prog">Em curso (${paused.qIdx}/${paused.total})</span>` : (done ? (s.kind === 'write' ? '🏆 Completo' : starsHTML(sc.stars)) : s.pt)}</div>
       </div>
-      <div>${s.kind === 'write' ? (done ? '🏆' : '✍️') : (sc ? starsHTML(sc.stars) : '→')}</div>
-    </button>`;
-  };
-
-  const kw = u.sections.filter(s => s.kind === 'chunked');
-  const pr = u.sections.filter(s => !s.kind && !s.story);
-  const rd = u.sections.filter(s => !!s.story);
-  const wr = u.sections.filter(s => s.kind === 'write');
-
-  if (kw.length) html += `<div class="sec-h">Palavras-chave</div>` + kw.map(secCard).join('');
-  if (pr.length) html += `<div class="sec-h">Aprender e Praticar</div>` + pr.map(secCard).join('');
-  if (rd.length) html += `<div class="sec-h">Leitura</div>` + rd.map(secCard).join('');
-  if (wr.length) html += `<div class="sec-h">Escrever</div>` + wr.map(secCard).join('');
-
-  const mixId = `${u.id}_mix`;
-  const mixSc = S.scores[mixId];
-  const mixPaused = getQSave(u.id, mixId);
-  html += `<div class="sec-h">Teste</div>
-    <button class="sec featured${mixSc ? ' done-ic' : ''}" onclick="openUnitTest('${u.id}')">
-      <div class="sec-ic">🏆</div>
-      <div class="sec-body">
-        <div class="sec-title">Teste final ${mixPaused && mixPaused.qIdx < mixPaused.total ? `<span class="badge-mini prog">Em curso (${mixPaused.qIdx}/${mixPaused.total})</span>` : ''}</div>
-        <div class="sec-sub">12 perguntas misturadas de toda a unidade</div>
-      </div>
-      <div>${mixSc ? starsHTML(mixSc.stars) : '→'}</div>
-    </button>`;
+    </div>`;
+  });
+  html += `</div>`;
   return html;
 }
 
@@ -4082,10 +4618,16 @@ function renderQuiz() {
   const pct = Math.round(((V.qIdx + (V.curDone ? 1 : 0)) / V.qList.length) * 100);
   const backCall = V.qMode === 'desafios' ? 'goHome()' : `openUnit('${V.unitId}')`;
 
+  const qMood = V.curDone ? (V.curOk ? 'celebrate' : 'think') : (V.curHintOpen || V.curWrongOpts.length ? 'think' : 'happy');
+  const qSpeech = V.curDone
+    ? (V.curOk ? (V.qCombo >= 2 ? `Fantástico! ${V.qCombo} seguidas à primeira!` : praise('Muito bem!')) : 'Sem problema — vê a explicação com calma!')
+    : (V.curWrongOpts.length || V.curTried ? 'Lê a ajuda acima e tenta outra vez!' : (V.qCombo >= 2 ? `Estás imparável${hiName()}!` : 'Lê com calma e escolhe a resposta certa!'));
+
   let html = `<div class="qhead">
     <button class="sm-btn" onclick="${backCall}">✕ Sair</button>
     <div class="pbar-wrap">
       <div class="pbar"><i style="width:${pct}%"></i></div>
+      ${(V.qCombo || 0) >= 2 ? `<span class="combo-pill">${iconSVG('flame', 15)} ${V.qCombo} seguidas!</span>` : ''}
       <span class="pcnt">${V.qIdx + 1}/${V.qList.length}</span>
     </div>
   </div>`;
@@ -4093,7 +4635,7 @@ function renderQuiz() {
   // Working-memory support: Ver a regra cheat sheet
   if (ruleHtml) {
     html += `<details class="cheatdrawer" ${V.curRuleOpen ? 'open' : ''} ontoggle="V.curRuleOpen=this.open">
-      <summary>📘 Ver a regra</summary>
+      <summary><span>${iconSVG('book', 19)} Ver a regra</span></summary>
       <div class="mt8" style="font-size:17px">${ruleHtml}</div>
     </details>`;
   }
@@ -4101,11 +4643,15 @@ function renderQuiz() {
   html += `<div class="card">
     ${desEntry ? `<div class="mastery-pill">🎯 Domínio: ${desEntry.streakOk}/2 seguidas à 1.ª</div>` : ''}
     <div class="row" style="justify-content:space-between">
-      <button class="sm-btn" onclick="speak(this.dataset.say)" data-say="${escAttr(q.q)}">🔊 Ouvir pergunta</button>
+      <button class="sm-btn" onclick="speak(this.dataset.say)" data-say="${escAttr(q.q)}">${iconSVG('speaker', 18)} <span>Ouvir pergunta</span></button>
       <div class="row" style="gap:6px">
-        <button class="sm-btn ${V.scratchOpen ? 'on' : ''}" onclick="V.scratchOpen=!V.scratchOpen;render()">📝 Rascunho</button>
-        <button class="sm-btn ${V.curHintOpen ? 'on' : ''}" onclick="V.curHintOpen=!V.curHintOpen;render()">💡 Ajuda</button>
+        <button class="sm-btn ${V.scratchOpen ? 'on' : ''}" onclick="V.scratchOpen=!V.scratchOpen;render()">${iconSVG('pencil', 17)} <span>Rascunho</span></button>
+        <button class="sm-btn ${V.curHintOpen ? 'on' : ''}" onclick="V.curHintOpen=!V.curHintOpen;render()">${iconSVG('bulb', 17)} <span>Ajuda</span></button>
       </div>
+    </div>
+    <div class="quiz-mascot-bar">
+      ${beaverSVG(qMood, 50, true)}
+      <div class="quiz-speech">${qSpeech}</div>
     </div>
     ${V.scratchOpen ? `<div class="scratch-box">
       <div class="scratch-bar">
@@ -4172,7 +4718,7 @@ function renderQuiz() {
         <button class="${cls}" onclick="answerMC(${i})" ${V.curDone || V.curWrongOpts.includes(i) ? 'disabled' : ''}>
           <span class="opt-num">${i + 1}</span><span>${opt}</span>
         </button>
-        <button class="sm-btn spk" onclick="speak(this.dataset.say)" data-say="${escAttr(opt)}" aria-label="Ouvir opção ${i + 1}">🔊</button>
+        <button class="sm-btn spk" onclick="speak(this.dataset.say)" data-say="${escAttr(opt)}" aria-label="Ouvir opção ${i + 1}">${iconSVG('speaker', 18)}</button>
       </div>`;
     }).join('');
   }
@@ -4284,9 +4830,10 @@ function refreshWriteChecks(secId) {
     checkBadges();
     saveState();
     fanfare(3);
+    spawnConfetti(28);
     showToast('Todos os vistos verdes' + hiNamePlain() + '! +8 moedas 🪙🏆');
-    const coinsChip = document.querySelector('.chip[title="Moedas"]');
-    if (coinsChip) coinsChip.textContent = `🪙 ${S.coins}`;
+    const cv = document.getElementById('coinVal');
+    if (cv) cv.textContent = S.coins;
   }
 }
 
@@ -4771,6 +5318,9 @@ function showTutorial() {
 
 function render() {
   const app = document.getElementById('app');
+  const changed = V._lastScreen !== V.screen;
+  V._lastScreen = V.screen;
+  app.classList.toggle('home-wide', V.screen === 'home');
   let out = '';
   switch (V.screen) {
     case 'home': out = renderHome(); break;
@@ -4789,7 +5339,7 @@ function render() {
     default: out = renderHome();
   }
   out += renderWelcomeModal();
-  app.innerHTML = out;
+  app.innerHTML = changed ? `<div class="view-in">${out}</div>` : out;
   mountLessonLab();
 }
 
