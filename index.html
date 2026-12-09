@@ -1102,6 +1102,89 @@ body.tour-open { padding-bottom: 300px; }
   .tour-name input { padding: 6px 10px; font-size: 15px; }
   .tour-nav button { padding: 7px 12px; font-size: 16px; }
 }
+
+/* Wave 1 & 2: Readability, Inline Math, Scratchpad, Interactive Labs, Mastery Pill */
+[data-space="wide"] body,
+[data-space="wide"] .qtxt,
+[data-space="wide"] .sec-sub,
+[data-space="wide"] .rule p,
+[data-space="wide"] .fb {
+  letter-spacing: 0.03em;
+  word-spacing: 0.12em;
+  line-height: 1.72;
+}
+.mexpr { white-space: nowrap; display: inline-block; }
+.mastery-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+.scratch-box {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 2px dashed var(--line);
+  background: var(--bg);
+}
+.scratch-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; align-items: center; }
+.scratch-ta {
+  width: 100%;
+  min-height: 76px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 2px solid var(--line);
+  background: var(--card);
+  color: var(--fg);
+  font: inherit;
+  font-size: 17px;
+  resize: vertical;
+  outline: none;
+}
+.scratch-ta:focus { border-color: var(--accent); }
+.lab-box {
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 16px;
+  border: 2px solid var(--accent);
+  background: var(--bg);
+}
+.ladder-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+  padding: 4px 0;
+}
+.ladder-div {
+  min-width: 44px;
+  padding: 2px 10px;
+  border-left: 3px solid var(--accent);
+  color: var(--accent);
+  text-align: left;
+}
+.w-step-ta {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 2px solid var(--line);
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  font-size: 17px;
+  line-height: 1.45;
+  resize: vertical;
+}
+.w-step-ta:focus { outline: none; border-color: var(--accent); }
 </style>
 </head>
 <body>
@@ -1129,7 +1212,7 @@ function defaultState() {
     streak: 0,
     shields: 1,
     lastDay: null,
-    opts: { slow: false, autoRead: false, alwaysHint: false, sfx: true },
+    opts: { slow: false, autoRead: false, alwaysHint: false, sfx: true, wideSpace: false },
     unlockedUnits: { u1: true, u2: true, u3: false },
     scores: {},         // secId -> { best, last, stars, tries }
     retryAwarded: {},   // secId:YYYY-MM-DD -> true
@@ -1210,6 +1293,8 @@ function applyTheme() {
   const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
   const t = S.theme || (prefersDark ? 'dark' : 'light');
   document.documentElement.setAttribute('data-theme', t);
+  if (S.opts && S.opts.wideSpace) document.documentElement.setAttribute('data-space', 'wide');
+  else document.documentElement.removeAttribute('data-space');
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', t === 'dark' ? '#141829' : '#4454c7');
   document.title = `Matemática ${M().com} — 6.º Ano`;
@@ -1428,7 +1513,10 @@ async function toggleRecord() {
    3. HELPERS (FRACTIONS, ESCAPE, LEVENSHTEIN, TOUCH)
    ========================================================== */
 function frac(n, d) {
-  return `<span class="frac"><span class="num">${n}</span><span class="den">${d}</span></span>`;
+  return `<span class="frac" aria-label="${n} sobre ${d}"><span class="num" aria-hidden="true">${n}</span><span class="den" aria-hidden="true">${d}</span></span>`;
+}
+function countSentences(t) {
+  return String(t || '').replace(/\b[md]\.[md]\.c\./gi, 'mmc').split(/[.!?]+/).filter(x => x.trim().length > 2).length;
 }
 function words(list) {
   return `<div class="word-grid">${list.map(([t, d]) =>
@@ -1676,9 +1764,11 @@ function svgAngle(deg, label) {
   </svg></div>`;
 }
 
-function svgAnglePair(a, b, mode) {
+function svgAnglePair(a, b, mode, drawDeg = null) {
   if (mode === 'comp') {
-    const rad = a * Math.PI / 180;
+    const deg = drawDeg != null ? drawDeg : (typeof a === 'number' ? a : 45);
+    const aLbl = typeof a === 'number' ? `${a}°` : a;
+    const rad = deg * Math.PI / 180;
     const cx = 56, cy = 108, L = 80;
     const mx = cx + L * Math.cos(-rad), my = cy + L * Math.sin(-rad);
     return `<div class="vis-box"><svg width="210" height="124" viewBox="0 0 210 124" aria-label="Ângulos complementares">
@@ -1686,19 +1776,21 @@ function svgAnglePair(a, b, mode) {
       <line x1="${cx}" y1="${cy}" x2="${cx + L}" y2="${cy}" stroke="#4454c7" stroke-width="4" stroke-linecap="round"/>
       <line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - L}" stroke="#4454c7" stroke-width="4" stroke-linecap="round"/>
       <line x1="${cx}" y1="${cy}" x2="${mx.toFixed(1)}" y2="${my.toFixed(1)}" stroke="#ea7528" stroke-width="3.5" stroke-linecap="round"/>
-      <text x="${cx + 44}" y="${cy - 12}" font-size="16" font-weight="800" fill="#1d8a52">${a}°</text>
+      <text x="${cx + 44}" y="${cy - 12}" font-size="16" font-weight="800" fill="#1d8a52">${aLbl}</text>
       <text x="${cx + 12}" y="${cy - 54}" font-size="16" font-weight="800" fill="#ea7528">${b}</text>
-      <text x="150" y="34" font-size="14" font-weight="700" fill="currentColor">Total = 90°</text>
+      <text x="202" y="28" text-anchor="end" font-size="14" font-weight="700" fill="currentColor">Total = 90°</text>
     </svg></div>`;
   }
-  const rad = a * Math.PI / 180;
+  const deg = drawDeg != null ? drawDeg : (typeof a === 'number' ? a : 50);
+  const aLbl = typeof a === 'number' ? `${a}°` : a;
+  const rad = deg * Math.PI / 180;
   const cx = 120, cy = 104, L = 86;
   const mx = cx + L * Math.cos(-rad), my = cy + L * Math.sin(-rad);
   return `<div class="vis-box"><svg width="240" height="120" viewBox="0 0 240 120" aria-label="Ângulos suplementares">
     <line x1="${cx - L}" y1="${cy}" x2="${cx + L}" y2="${cy}" stroke="#4454c7" stroke-width="4" stroke-linecap="round"/>
     <line x1="${cx}" y1="${cy}" x2="${mx.toFixed(1)}" y2="${my.toFixed(1)}" stroke="#ea7528" stroke-width="3.5" stroke-linecap="round"/>
     <path d="M ${cx + 26} ${cy} A 26 26 0 0 0 ${cx - 26} ${cy}" fill="none" stroke="#999" stroke-width="2" stroke-dasharray="4 3"/>
-    <text x="${cx + 34}" y="${cy - 18}" font-size="16" font-weight="800" fill="#1d8a52">${a}°</text>
+    <text x="${cx + 34}" y="${cy - 18}" font-size="16" font-weight="800" fill="#1d8a52">${aLbl}</text>
     <text x="${cx - 64}" y="${cy - 18}" font-size="16" font-weight="800" fill="#ea7528">${b}</text>
     <text x="120" y="20" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor">Raso = 180°</text>
   </svg></div>`;
@@ -1715,20 +1807,79 @@ function svgTriangle(a, b, c, extLabel) {
   </svg></div>`;
 }
 
-function svgRosette(petals, hasMirror = true) {
+function svgRosette(petals, hasMirror = true, showAxes = false) {
   let shapes = '';
+  let axes = '';
   for (let i = 0; i < petals; i++) {
     const ang = (360 / petals) * i;
     if (hasMirror) {
-      shapes += `<ellipse cx="80" cy="40" rx="14" ry="32" fill="${i % 2 ? '#4454c7' : '#8294ff'}" opacity="0.88" transform="rotate(${ang} 80 80)"/>`;
+      shapes += `<ellipse cx="80" cy="40" rx="14" ry="32" fill="#5a6be0" opacity="0.86" transform="rotate(${ang} 80 80)"/>`;
+      if (showAxes) {
+        const axAng = (180 / petals) * i;
+        axes += `<line x1="80" y1="6" x2="80" y2="154" stroke="#ea7528" stroke-width="1.8" stroke-dasharray="4 3" transform="rotate(${axAng} 80 80)"/>`;
+      }
     } else {
       shapes += `<path d="M80 80 Q106 50 86 22 Q74 42 80 80 Z" fill="${i % 2 ? '#ea7528' : '#f5b70a'}" transform="rotate(${ang} 80 80)"/>`;
     }
   }
   return `<div class="vis-box"><svg width="160" height="160" viewBox="0 0 160 160" aria-label="Rosácea com ${petals} motivos">
     ${shapes}
+    ${axes}
     <circle cx="80" cy="80" r="12" fill="#ffcc3d" stroke="#22263a" stroke-width="2"/>
   </svg></div>`;
+}
+
+function svgReflection() {
+  return `<div class="vis-box"><svg width="240" height="110" viewBox="0 0 240 110" aria-label="Reflexão axial num espelho">
+    <polygon points="36,84 94,84 82,28" fill="#5a6be0" opacity="0.88" stroke="#22263a" stroke-width="2"/>
+    <line x1="120" y1="10" x2="120" y2="100" stroke="#ea7528" stroke-width="3" stroke-dasharray="5 4"/>
+    <polygon points="204,84 146,84 158,28" fill="#1d8a52" opacity="0.88" stroke="#22263a" stroke-width="2"/>
+    <text x="64" y="102" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">Original</text>
+    <text x="120" y="106" text-anchor="middle" font-size="11" font-weight="800" fill="#ea7528">Espelho</text>
+    <text x="176" y="102" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">Reflexo</text>
+  </svg></div>`;
+}
+
+function svgRotation() {
+  return `<div class="vis-box"><svg width="240" height="116" viewBox="0 0 240 116" aria-label="Rotação de 90 graus">
+    <circle cx="120" cy="64" r="5" fill="#ea7528"/>
+    <text x="120" y="82" text-anchor="middle" font-size="12" font-weight="800" fill="#ea7528">Centro O</text>
+    <polygon points="74,64 74,24 98,64" fill="#5a6be0" opacity="0.88" stroke="#22263a" stroke-width="2"/>
+    <path d="M 98 30 A 38 38 0 0 1 146 38" fill="none" stroke="#ea7528" stroke-width="2.5" stroke-dasharray="4 3"/>
+    <text x="122" y="20" text-anchor="middle" font-size="12" font-weight="800" fill="#ea7528">↻ 90°</text>
+    <polygon points="126,64 166,64 126,40" fill="#1d8a52" opacity="0.88" stroke="#22263a" stroke-width="2"/>
+  </svg></div>`;
+}
+
+function svgFracSubPizza(startNum, takeNum, den) {
+  const cx = 65, cy = 65, r = 52;
+  let slices = '';
+  for (let i = 0; i < den; i++) {
+    const a1 = (i * 2 * Math.PI) / den - Math.PI / 2;
+    const a2 = ((i + 1) * 2 * Math.PI) / den - Math.PI / 2;
+    const x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1);
+    const x2 = cx + r * Math.cos(a2), y2 = cy + r * Math.sin(a2);
+    const ma = (a1 + a2) / 2;
+    const tx = cx + 33 * Math.cos(ma), ty = cy + 33 * Math.sin(ma);
+    const large = (a2 - a1) > Math.PI ? 1 : 0;
+    const fill = i < (startNum - takeNum) ? '#1d8a52' : i < startNum ? '#f5b70a' : '#fff4d1';
+    slices += `<path d="M${cx},${cy} L${x1.toFixed(1)},${y1.toFixed(1)} A${r},${r} 0 ${large},1 ${x2.toFixed(1)},${y2.toFixed(1)} Z" fill="${fill}" stroke="#22263a" stroke-width="2"/>`;
+    if (i >= (startNum - takeNum) && i < startNum) {
+      slices += `<text x="${tx.toFixed(1)}" y="${(ty + 5).toFixed(1)}" text-anchor="middle" font-size="15" font-weight="900" fill="#c7372f">✕</text>`;
+    }
+  }
+  return `<div class="vis-box"><svg width="130" height="130" viewBox="0 0 130 130" aria-label="${startNum} de ${den} menos ${takeNum} de ${den}">${slices}</svg></div>`;
+}
+
+function svgFracDivCans() {
+  let cans = '';
+  for (let i = 0; i < 6; i++) {
+    const x = 14 + i * 36;
+    cans += `<rect x="${x}" y="22" width="26" height="44" rx="5" fill="#dfe4ff" stroke="#4454c7" stroke-width="2.5"/>`;
+    cans += `<rect x="${x}" y="22" width="26" height="10" rx="3" fill="#4454c7"/>`;
+    cans += `<text x="${x + 13}" y="52" text-anchor="middle" font-size="11" font-weight="800" fill="#1d2238">½L</text>`;
+  }
+  return `<div class="vis-box"><svg width="244" height="84" viewBox="0 0 244 84" aria-label="3 litros divididos em latas de meio litro">${cans}<text x="122" y="14" text-anchor="middle" font-size="12" font-weight="800" fill="currentColor">3 L ÷ ½ L = 6 latas</text></svg></div>`;
 }
 
 function svgFracBar(num, den, color = '#4454c7') {
@@ -1769,6 +1920,7 @@ const UNITS = [
         batches: [
           {
             title: 'Parte 1 — Potências e Primos',
+            rule: '<b>Base</b>: fator que se repete. <b>Expoente</b>: quantas vezes se repete. <b>Primo</b>: só tem 2 divisores (1 e ele próprio). <b>Composto</b>: tem mais de 2 divisores.',
             terms: [
               ['Base', 'O número que se repete na multiplicação (em 5², a base é 5).'],
               ['Expoente', 'Indica quantas vezes a base se repete (em 5², o expoente é 2).'],
@@ -1784,6 +1936,7 @@ const UNITS = [
           },
           {
             title: 'Parte 2 — Fatores, m.d.c. e m.m.c.',
+            rule: '<b>Fatores primos</b>: escrever como produto só de primos. <b>Divisor</b>: divide com resto 0. <b>m.d.c.</b>: maior divisor comum. <b>m.m.c.</b>: menor múltiplo comum.',
             terms: [
               ['Fatores primos', 'Escrever um número como produto só de números primos (ex.: 12 = 2² × 3).'],
               ['Divisor', 'Número que divide outro exatamente, com resto zero (ex.: 3 é divisor de 12).'],
@@ -1875,18 +2028,24 @@ const UNITS = [
             say: 'Todos os números compostos podem ser desmontados em números primos, como peças de Lego! Vamos ver a árvore de fatores do número sessenta.',
             html: `<p>Os <b>números primos</b> são como peças de Lego que constroem todos os outros números!</p>
                    ${svgFactorTree(60, 2, 30, 2, 15, 3, 5)}
-                   <p class="center"><b>60 = 2 × 2 × 3 × 5 = 2<sup>2</sup> × 3 × 5</b></p>
+                   <p class="center"><span class="mexpr"><b>60 = 2 × 2 × 3 × 5 = 2<sup>2</sup> × 3 × 5</b></span></p>
                    <div class="rule warn"><p class="t">⚠️ Atenção!</p><p>O número <b>1 não é primo nem composto</b> (só tem 1 divisor). E <b>2</b> é o único número primo par!</p></div>`
+          },
+          {
+            title: 'Escada de divisões sucessivas',
+            say: 'Experimenta desmontar o vinte e quatro passo a passo dividindo sempre por números primos até chegares a um!',
+            html: `<p>Vai dividindo sempre pelo menor primo possível até chegar a <b>1</b>:</p>
+                   <div id="labPrimes"></div>`
           }
         ],
         quickCheck: { q: 'Teste rápido: qual destes números é <b>primo</b>?', o: ['15', '17', '21'], a: 1, ex: '<b>17</b> só se divide por 1 e por 17! (15 = 3×5 e 21 = 3×7).' },
         qs: [
           { q: 'Qual é o único número primo que é <b>par</b>?', pt: 'Todos os outros pares dividem-se por 2.', o: ['2', '4', '0'], a: 0, ex: '<b>2</b> é o único número primo par.' },
-          { q: 'Qual das expressões está <b>corretamente decomposta em fatores primos</b>?', pt: 'Todos os fatores têm de ser números primos!', o: ['2 × 3 × 4', '2<sup>2</sup> × 3 × 5', '5 × 9'], a: 1, ex: '<b>2<sup>2</sup> × 3 × 5</b> só usa primos (4 e 9 são compostos).' },
-          { q: 'Qual é a decomposição em fatores primos de <b>18</b>?', pt: '18 = 2 × 9, e 9 = 3 × 3.', o: ['2 × 3<sup>2</sup>', '2<sup>2</sup> × 3', '3 × 6'], a: 0, ex: '18 = 2 × 3 × 3 = <b>2 × 3<sup>2</sup></b>.' },
-          { q: 'Qual é a decomposição em fatores primos de <b>24</b>?', pt: '24 ÷ 2 = 12; 12 ÷ 2 = 6; 6 ÷ 2 = 3.', o: ['2<sup>2</sup> × 6', '2<sup>3</sup> × 3', '3<sup>2</sup> × 2'], a: 1, ex: '24 = 2 × 2 × 2 × 3 = <b>2<sup>3</sup> × 3</b>.' },
-          { q: 'Qual é a decomposição em fatores primos de <b>36</b>?', pt: '36 = 4 × 9 = (2×2) × (3×3).', o: ['2<sup>2</sup> × 3<sup>2</sup>', '2<sup>3</sup> × 3', '4 × 3<sup>2</sup>'], a: 0, ex: '36 = <b>2<sup>2</sup> × 3<sup>2</sup></b>.' },
-          { type: 'type', q: 'Que número corresponde à decomposição <b>2<sup>2</sup> × 3 × 5</b>?', pt: 'Calcula 4 × 3 × 5.', a: ['60'], ex: '4 × 3 × 5 = <b>60</b>.' },
+          { q: 'Qual das expressões está <b>corretamente decomposta em fatores primos</b>?', pt: 'Todos os fatores têm de ser números primos!', o: ['2 × 3 × 4', '2<sup>2</sup> × 3 × 5', '5 × 9'], a: 1, why: ['4 é composto (2×2), por isso não está só em fatores primos.', '', '9 é composto (3×3), por isso não é fator primo!'], ex: '<b>2<sup>2</sup> × 3 × 5</b> só usa primos (4 e 9 são compostos).' },
+          { q: 'Qual é a decomposição em fatores primos de <b>18</b>?', pt: '18 = 2 × 9, e 9 = 3 × 3.', o: ['2 × 3<sup>2</sup>', '2<sup>2</sup> × 3', '3 × 6'], a: 0, why: ['', '2² × 3 = 4 × 3 = 12, não é 18.', '6 é composto (2 × 3), não é primo!'], ex: '18 = 2 × 3 × 3 = <b>2 × 3<sup>2</sup></b>.' },
+          { q: 'Qual é a decomposição em fatores primos de <b>24</b>?', pt: '24 ÷ 2 = 12; 12 ÷ 2 = 6; 6 ÷ 2 = 3.', o: ['2<sup>2</sup> × 6', '2<sup>3</sup> × 3', '3<sup>2</sup> × 2'], a: 1, why: ['6 é composto (2 × 3), ainda não está todo em primos!', '', '3² × 2 = 9 × 2 = 18, falta mais um fator 2!'], ex: '24 = 2 × 2 × 2 × 3 = <b>2<sup>3</sup> × 3</b>.' },
+          { q: 'Qual é a decomposição em fatores primos de <b>36</b>?', pt: '36 = 4 × 9 = (2×2) × (3×3).', o: ['2<sup>2</sup> × 3<sup>2</sup>', '2<sup>3</sup> × 3', '4 × 3<sup>2</sup>'], a: 0, why: ['', '2³ × 3 = 8 × 3 = 24.', '4 não é primo (4 = 2²)!'], ex: '36 = <b>2<sup>2</sup> × 3<sup>2</sup></b>.' },
+          { type: 'type', q: 'Que número corresponde à decomposição <b>2 × 3<sup>2</sup> × 5</b>?', pt: 'Calcula 2 × 9 × 5.', a: ['90'], ex: '2 × 9 × 5 = <b>90</b>.' },
           { type: 'type', q: 'Na decomposição <b>72 = 2<sup>3</sup> × 3<sup>?</sup></b>, qual é o expoente em falta?', pt: '2³ = 8. 72 ÷ 8 = 9 = 3 × 3.', a: ['2'], ex: '9 = 3<sup>2</sup>, logo o expoente é <b>2</b>.' },
           { type: 'order', q: 'Ordena os primeiros 4 números primos do menor para o maior:', pt: 'O 1 não conta! Começa no 2.', a: ['2', '3', '5', '7'], ex: 'Os primeiros quatro números primos são <b>2, 3, 5, 7</b>.' }
         ]
@@ -1897,22 +2056,28 @@ const UNITS = [
         slides: [
           {
             title: 'Como calcular m.d.c. e m.m.c. sem confundir',
-            say: 'Para o máximo divisor comum escolhes só os fatores comuns com o menor expoente. Para o mínimo múltiplo comum escolhes todos os fatores, comuns e não comuns, com o maior expoente.',
+            say: 'Para o máximo divisor comum escolhes só os fatores comuns com o menor expoente. Para o mínimo múltiplo comum escolhes todos os fatores com o maior expoente.',
             html: `${words([
               ['m.d.c. (exigente!)', 'Só fatores <b>comuns</b>, com o <b>menor</b> expoente.'],
               ['m.m.c. (generoso!)', '<b>Todos</b> os fatores (comuns e não comuns), com o <b>maior</b> expoente.']
             ])}
-            <div class="rule"><p class="t">💡 Truque ${'${M().de}'} para problemas</p><p>✂️ <b>Dividir / repartir / maior número de caixas</b> → usa <b>m.d.c.</b><br>⏰ <b>Voltar a coincidir / ao mesmo tempo / de X em X minutos</b> → usa <b>m.m.c.</b></p></div>`
+            <div class="rule good"><p class="t">📌 Exemplo prático: 10 e 15</p><p><span class="mexpr">10 = <b>2 × 5</b></span> &nbsp;|&nbsp; <span class="mexpr">15 = <b>3 × 5</b></span><br><b>m.d.c.(10, 15) = 5</b> (só o comum 5)<br><b>m.m.c.(10, 15) = 2 × 3 × 5 = 30</b> (todos!)</p></div>`
+          },
+          {
+            title: 'Quando usar cada um num problema?',
+            say: 'Usa o máximo divisor comum para repartir em grupos iguais máximos, e o mínimo múltiplo comum quando eventos voltam a coincidir ao mesmo tempo.',
+            html: `<div class="rule"><p class="t">💡 Truque ${'${M().de}'} para problemas</p><p>✂️ <b>Dividir / repartir / maior número de caixas</b> → usa <b>m.d.c.</b><br>⏰ <b>Voltar a coincidir / ao mesmo tempo / de X em X minutos</b> → usa <b>m.m.c.</b></p></div>
+                   <div class="rule warn"><p class="t">🤝 Primos entre si</p><p>Dois números sem divisores comuns além de 1 são <b>primos entre si</b> → o <b>m.d.c.</b> é sempre <b>1</b>!</p></div>`
           }
         ],
         quickCheck: { q: 'Teste rápido: 12 é múltiplo de 4. Qual é o <b>m.d.c.(12, 4)</b>?', o: ['4', '12', '48'], a: 0, ex: 'Quando um número é múltiplo do outro, o m.d.c. é o menor (<b>4</b>) e o m.m.c. é o maior (12)!' },
         qs: [
           { q: 'Qual é o <b>m.d.c.(12, 18)</b>?', pt: 'Divisores de 12: 1,2,3,4,6,12. Divisores de 18: 1,2,3,6,9,18.', o: ['3', '6', '12'], a: 1, ex: 'O maior divisor comum de 12 e 18 é <b>6</b>.' },
-          { q: 'Qual é o <b>m.m.c.(4, 6)</b>?', pt: 'Múltiplos de 4: 4, 8, 12... Múltiplos de 6: 6, 12...', o: ['12', '24', '2'], a: 0, ex: 'O primeiro múltiplo comum de 4 e 6 é <b>12</b>.' },
-          { q: 'Sabendo que <b>A = 2<sup>3</sup> × 3</b> e <b>B = 2<sup>2</sup> × 3<sup>2</sup></b>, qual é o <b>m.d.c.(A, B)</b>?', pt: 'Fatores comuns (2 e 3) com o MENOR expoente.', o: ['2<sup>2</sup> × 3', '2<sup>3</sup> × 3<sup>2</sup>', '2 × 3'], a: 0, ex: 'Menores expoentes: <b>2<sup>2</sup> × 3</b> (= 12).' },
-          { q: 'Sabendo que <b>A = 2<sup>3</sup> × 3</b> e <b>B = 2<sup>2</sup> × 5</b>, qual é o <b>m.m.c.(A, B)</b>?', pt: 'TODOS os fatores (2, 3 e 5) com o MAIOR expoente.', o: ['2<sup>2</sup>', '2<sup>3</sup> × 3 × 5', '2<sup>2</sup> × 3 × 5'], a: 1, ex: 'Todos os fatores com o maior expoente: <b>2<sup>3</sup> × 3 × 5</b> (= 120).' },
+          { q: 'Qual é o <b>m.m.c.(4, 6)</b>?', pt: 'Múltiplos de 4: 4, 8, 12... Múltiplos de 6: 6, 12...', o: ['12', '24', '2'], a: 0, why: ['', '24 é múltiplo comum, mas queremos o MÍNIMO (o menor)!', '2 é o m.d.c., não o mínimo múltiplo!'], ex: 'O primeiro múltiplo comum de 4 e 6 é <b>12</b>.' },
+          { q: 'Sabendo que <b>A = 2<sup>3</sup> × 3</b> e <b>B = 2<sup>2</sup> × 3<sup>2</sup></b>, qual é o <b>m.d.c.(A, B)</b>?', pt: 'Fatores comuns (2 e 3) com o MENOR expoente.', o: ['2<sup>2</sup> × 3', '2<sup>3</sup> × 3<sup>2</sup>', '2 × 3'], a: 0, why: ['', 'Com os maiores expoentes calculas o m.m.c., não o m.d.c.!', 'Podemos levar 2² em vez de só 2¹ nos dois números!'], ex: 'Menores expoentes: <b>2<sup>2</sup> × 3</b> (= 12).' },
+          { q: 'Sabendo que <b>A = 2<sup>3</sup> × 3</b> e <b>B = 2<sup>2</sup> × 5</b>, qual é o <b>m.m.c.(A, B)</b>?', pt: 'TODOS os fatores (2, 3 e 5) com o MAIOR expoente.', o: ['2<sup>2</sup>', '2<sup>3</sup> × 3 × 5', '2<sup>2</sup> × 3 × 5'], a: 1, why: ['2² é o m.d.c. — falta incluir o 3, o 5 e o maior expoente do 2!', '', 'No m.m.c. usamos o MAIOR expoente de cada fator (2³, não 2²).'], ex: 'Todos os fatores com o maior expoente: <b>2<sup>3</sup> × 3 × 5</b> (= 120).' },
           { q: 'Os números <b>7</b> e <b>11</b> são primos entre si. Qual é o <b>m.d.c.(7, 11)</b>?', pt: 'Só partilham o divisor 1.', o: ['1', '7', '77'], a: 0, ex: 'Números primos entre si têm sempre <b>m.d.c. = 1</b>.' },
-          { type: 'type', q: 'A Helena bate no tambor de <b>6 em 6</b> segundos e a Estela de <b>8 em 8</b> segundos. Começaram juntas. Daqui a quantos segundos voltam a bater ao mesmo tempo?', pt: 'Usa o m.m.c.(6, 8). Múltiplos de 8: 8, 16, 24...', a: ['24'], ex: 'm.m.c.(6, 8) = <b>24</b> segundos!' },
+          { type: 'type', q: 'A Helena bate no tambor de <b>6 em 6</b> segundos e a Estela de <b>8 em 8</b> segundos. Começaram juntas. Daqui a quantos segundos voltam a bater ao mesmo tempo?', pt: 'Calcula o m.m.c.(6, 8) escrevendo os primeiros múltiplos de 6 e de 8 até coincidirem.', a: ['24'], ex: 'm.m.c.(6, 8) = <b>24</b> segundos!' },
           { type: 'type', q: 'Um pasteleiro tem <b>18 mirtilos</b> e <b>24 morangos</b>. Quer decorar o maior número possível de bolos iguais sem sobrar fruta. Quantos bolos pode decorar?', pt: 'Repartir ao máximo → calcula m.d.c.(18, 24).', a: ['6'], ex: 'm.d.c.(18, 24) = <b>6</b> bolos!' },
           { q: 'Para saber <b>quando dois autocarros voltam a sair juntos</b>, deves calcular:', pt: 'É sobre voltar a coincidir no tempo.', o: ['o m.d.c.', 'o m.m.c.', 'uma potência'], a: 1, ex: 'Para encontros periódicos usa-se o <b>m.m.c.</b>!' }
         ]
@@ -1944,7 +2109,7 @@ const UNITS = [
         bank: ['m.d.c.', 'm.m.c.', 'repartir', 'grupos iguais', 'ao mesmo tempo', 'porque'],
         checks: [
           { l: 'Menciona m.d.c. e m.m.c.', re: /m\.?\s*d\.?\s*c/i, fn: t => /m\.?\s*d\.?\s*c/i.test(t) && /m\.?\s*m\.?\s*c/i.test(t) },
-          { l: 'Escreve pelo menos 2 frases (. ! ?)', fn: t => (t.match(/[.!?]/g) || []).length >= 2 },
+          { l: 'Escreve pelo menos 2 frases (. ! ?)', fn: t => countSentences(t) >= 2 },
           { l: 'Começa com letra maiúscula', re: /^\s*[A-ZÁÉÍÓÚÂÊÔÃÕÇ]/ }
         ],
         model: 'Uso o m.d.c. quando preciso de repartir objetos em grupos iguais sem sobrar nada. Uso o m.m.c. quando dois eventos voltam a acontecer ao mesmo tempo. Por exemplo, se quiser repartir bolos em caixas iguais uso o m.d.c. porque quero o maior divisor comum.'
@@ -2004,6 +2169,15 @@ const UNITS = [
             html: `${svgAnglePair(35, '55°', 'comp')}
                    ${svgAnglePair(60, '120°', 'sup')}
                    <div class="rule"><p class="t">💡 Truque do Matias (do teu manual MX6!)</p><p>No alfabeto, <b>C</b> vem antes de <b>S</b>.<br><b>C</b>omplementares = <b>90°</b> &nbsp;|&nbsp; <b>S</b>uplementares = <b>180°</b>!</p></div>`
+          },
+          {
+            title: 'Polígonos regulares e número de lados',
+            say: 'Um polígono regular tem todos os lados iguais e todos os ângulos iguais, como o quadrado. Um retângulo ou um losango não têm ambos iguais ao mesmo tempo!',
+            html: `${words([
+              ['Regulares', 'Lados todos iguais <b>E</b> ângulos todos iguais (ex.: quadrado, triângulo equilátero).'],
+              ['Nomes por lados', '3: Triângulo • 4: Quadrilátero • 5: Pentágono • 6: Hexágono • 8: Octógono.']
+            ])}
+            <div class="rule warn"><p class="t">⚠️ Atenção ao losango!</p><p>O losango tem 4 lados iguais, mas os ângulos não são todos de 90°. Por isso <b>só o quadrado</b> é quadrilátero regular!</p></div>`
           }
         ],
         quickCheck: { q: 'Teste rápido: 30° e 60° somam 90°. São ângulos:', o: ['complementares', 'suplementares', 'iguais'], a: 0, ex: '30° + 60° = 90° → <b>complementares</b>!' },
@@ -2011,7 +2185,7 @@ const UNITS = [
           { q: 'Os ângulos de <b>40°</b> e <b>50°</b> são:', vis: svgAnglePair(40, '50°', 'comp'), pt: 'Soma 40 + 50.', o: ['complementares', 'suplementares', 'nenhum dos dois'], a: 0, ex: '40° + 50° = 90° → são <b>complementares</b>.' },
           { q: 'Os ângulos de <b>110°</b> e <b>70°</b> são:', vis: svgAnglePair(70, '110°', 'sup'), pt: 'Soma 110 + 70.', o: ['complementares', 'suplementares', 'agudos'], a: 1, ex: '110° + 70° = 180° → são <b>suplementares</b>.' },
           { type: 'type', q: 'Dois ângulos são <b>complementares</b>. Um mede <b>25°</b>. Quanto mede o outro (em graus)?', vis: svgAnglePair(25, 'x', 'comp'), pt: 'Faz 90 − 25.', a: ['65', '65°'], ex: '90° − 25° = <b>65°</b>.' },
-          { type: 'type', q: 'Dois ângulos são <b>suplementares</b>. Um mede <b>130°</b>. Quanto mede o outro (em graus)?', vis: svgAnglePair(50, '130°', 'sup'), pt: 'Faz 180 − 130.', a: ['50', '50°'], ex: '180° − 130° = <b>50°</b>.' },
+          { type: 'type', q: 'Dois ângulos são <b>suplementares</b>. Um mede <b>130°</b>. Quanto mede o outro (em graus)?', vis: svgAnglePair('x', '130°', 'sup', 50), pt: 'Faz 180 − 130.', a: ['50', '50°'], ex: '180° − 130° = <b>50°</b>.' },
           { q: 'Qual destes polígonos é <b>sempre regular</b>?', pt: 'Tem todos os lados iguais E todos os ângulos iguais (90°).', o: ['Retângulo', 'Quadrado', 'Losango'], a: 1, ex: 'O <b>quadrado</b> tem os 4 lados iguais e os 4 ângulos retos (90°).' },
           { q: 'Quantos lados tem um <b>pentágono</b>?', pt: 'Penta = 5 (como pentacampeão).', o: ['5', '6', '8'], a: 0, ex: 'Um pentágono tem <b>5</b> lados.' },
           { q: 'Um ângulo de <b>55°</b> e um de <b>33°</b> somam 88°. Eles são complementares?', pt: 'Para serem complementares têm de somar exatamente 90°.', o: ['Sim', 'Não', 'Só às vezes'], a: 1, ex: '<b>Não</b>, porque 55° + 33° = 88° (≠ 90°).' },
@@ -2046,18 +2220,25 @@ const UNITS = [
         rule: '<b>Reflexão axial:</b> como um espelho (eixo de reflexão). Pontos ficam à mesma distância do eixo.<br><b>Rotação:</b> precisa de <b>centro</b>, <b>amplitude</b> e <b>sentido</b> (positivo = contrário ao relógio ↺; negativo = sentido do relógio ↻).<br><b>Polígono regular de n lados:</b> cada passo roda <b>360° ÷ n</b>.',
         slides: [
           {
-            title: 'Espelhos (Reflexão) e Voltas (Rotação)',
-            say: 'Na reflexão, o eixo funciona como um espelho. Na rotação, giramos à volta de um centro. O sentido positivo é o contrário dos ponteiros do relógio!',
-            html: `${words([
-              ['Sentido Positivo ↺', 'Contrário aos ponteiros do relógio!'],
-              ['Sentido Negativo ↻', 'No sentido dos ponteiros do relógio!']
-            ])}
-            <div class="rule"><p class="t">💡 Truque ${'${M().de}'}</p><p>Num <b>hexágono regular</b> (6 lados), a volta completa (360°) divide-se em 6 fatias iguais: <b>360° ÷ 6 = 60°</b>!</p></div>`
+            title: 'Espelhos (Reflexão axial)',
+            say: 'Na reflexão, a linha funciona como um espelho. Cada ponto e o seu reflexo ficam exatamente à mesma distância do espelho!',
+            html: `${svgReflection()}
+                   <div class="rule"><p class="t">🪞 Regra do Espelho</p><p>O triângulo refletido mantém exatamente o mesmo tamanho — só vira ao contrário, à <b>mesma distância</b> do eixo!</p></div>`
+          },
+          {
+            title: 'Voltas (Rotação) e Sentidos',
+            say: 'Na rotação giramos à volta de um centro. O sentido positivo é o contrário dos ponteiros do relógio!',
+            html: `${svgRotation()}
+                   ${words([
+                     ['Sentido Positivo ↺', 'Contrário aos ponteiros do relógio!'],
+                     ['Sentido Negativo ↻', 'No sentido dos ponteiros do relógio!']
+                   ])}
+                   <div class="rule"><p class="t">💡 Truque ${'${M().de}'}</p><p>Num <b>polígono regular</b> com <b>n</b> lados iguais, a volta completa (360°) divide-se em <b>n</b> passos: ex. hexágono = <span class="mexpr"><b>360° ÷ 6 = 60°</b></span>!</p></div>`
           }
         ],
         quickCheck: { q: 'Teste rápido: o sentido <b>positivo</b> de uma rotação é:', o: ['Contrário ao relógio ↺', 'Igual ao relógio ↻', 'Sempre para cima'], a: 0, ex: 'Sentido positivo = <b>contrário aos ponteiros do relógio ↺</b>!' },
         qs: [
-          { q: 'Numa <b>reflexão axial</b>, a distância de um ponto ao eixo é sempre ______ à distância da sua imagem ao eixo.', pt: 'Como num espelho!', o: ['igual', 'o dobro', 'metade'], a: 0, ex: 'As distâncias ao eixo são sempre <b>iguais</b>.' },
+          { q: 'Numa <b>reflexão axial</b>, a distância de um ponto ao eixo é sempre ______ à distância da sua imagem ao eixo.', vis: svgReflection(), pt: 'Como num espelho!', o: ['igual', 'o dobro', 'metade'], a: 0, ex: 'As distâncias ao eixo são sempre <b>iguais</b>.' },
           { q: 'Para definir uma <b>rotação</b> precisamos de indicar:', pt: 'São 3 elementos essenciais.', o: ['Centro, amplitude e sentido', 'Apenas o centro', 'Apenas a cor e o lado'], a: 0, ex: 'Precisamos de <b>centro, amplitude e sentido</b>.' },
           { q: 'O sentido dos <b>ponteiros do relógio (↻)</b> é o sentido:', pt: 'O positivo é o contrário do relógio.', o: ['positivo', 'negativo', 'nulo'], a: 1, ex: 'O sentido do relógio é o sentido <b>negativo</b>.' },
           { q: 'Numa rotação de <b>180°</b> (meia volta), rodar no sentido positivo ou negativo dá:', pt: 'Meia volta para a esquerda ou para a direita vai dar ao mesmo sítio!', o: ['o mesmo resultado', 'resultados opostos', 'um ângulo reto'], a: 0, ex: 'Meia volta (180°) dá sempre <b>o mesmo resultado</b> nos dois sentidos!' },
@@ -2072,11 +2253,16 @@ const UNITS = [
         rule: '<b>Ângulo mínimo de rotação</b> = <b>360° ÷ n</b> (onde n = número de simetrias de rotação).<br>Se tem <b>1</b> eixo de simetria → <b>0</b> simetrias de rotação.<br>Se tem <b>n ≥ 2</b> eixos de simetria → tem também <b>n</b> simetrias de rotação!<br>Um cata-vento tem simetrias de rotação mas <b>0</b> eixos de simetria.',
         slides: [
           {
-            title: 'Rosáceas: Eixos e Rotações!',
-            say: 'Observa esta rosácea de cinco pétalas. Ela tem cinco eixos de simetria e cinco simetrias de rotação. O ângulo mínimo de rotação é trezentos e sessenta a dividir por cinco, que dá setenta e dois graus!',
-            html: `${svgRosette(5, true)}
-                   <p class="center"><b>5 motivos → 360° ÷ 5 = 72°</b> (ângulo mínimo de rotação)</p>
-                   <div class="rule"><p class="t">💡 Truque ${'${M().de}'}</p><p>Conta quantas vezes o desenho "encaixa" numa volta completa! Se encaixa <b>6</b> vezes → ângulo mínimo = <b>360° ÷ 6 = 60°</b>.</p></div>`
+            title: 'Rosáceas: Roda e Descobre os Eixos!',
+            say: 'Experimenta rodar esta rosácea de seis pétalas e vê os seus seis eixos de simetria. O ângulo mínimo de rotação é trezentos e sessenta a dividir por seis, que dá sessenta graus!',
+            html: `<div id="labRosette"></div>
+                   <p class="center mt8"><span class="mexpr"><b>6 motivos → 360° ÷ 6 = 60°</b></span> (ângulo mínimo de rotação)</p>`
+          },
+          {
+            title: 'O caso especial do cata-vento',
+            say: 'Um cata-vento tem pás curvas: roda e encaixa quatro vezes numa volta, mas num espelho fica ao contrário, por isso tem zero eixos de simetria!',
+            html: `${svgRosette(4, false)}
+                   <div class="rule warn"><p class="t">🌬️ Cata-vento (sem espelho!)</p><p>Tem <b>4 simetrias de rotação</b> (360° ÷ 4 = 90°), mas tem <b>0 eixos de reflexão</b> porque as pás dobram todas para o mesmo lado!</p></div>`
           }
         ],
         quickCheck: { q: 'Teste rápido: uma rosácea de <b>4</b> pétalas iguais tem ângulo mínimo de rotação de:', o: ['90°', '60°', '45°'], a: 0, ex: '360° ÷ 4 = <b>90°</b>!' },
@@ -2119,7 +2305,7 @@ const UNITS = [
         checks: [
           { l: 'Refere 180°', re: /180/ },
           { l: 'Indica o resultado 70°', re: /70/ },
-          { l: 'Escreve pelo menos 2 frases (. ! ?)', fn: t => (t.match(/[.!?]/g) || []).length >= 2 }
+          { l: 'Escreve pelo menos 2 frases (. ! ?)', fn: t => countSentences(t) >= 2 }
         ],
         model: 'Num triângulo, a soma dos ângulos internos é sempre 180°. Primeiro, somo os dois ângulos conhecidos: 50° mais 60° dá 110°. Depois, subtraio 110° a 180° e descubro que o terceiro ângulo mede 70°.'
       }
@@ -2198,18 +2384,24 @@ const UNITS = [
         rule: '<b>Mesmo denominador:</b> soma/subtrai os numeradores e mantém o denominador.<br><b>Denominadores diferentes:</b> reduz primeiro ao mesmo denominador!<br><b>Unidade:</b> 1 = 4/4 = 6/6 = 8/8...',
         slides: [
           {
-            title: 'Somar fatias do mesmo tamanho!',
-            say: 'Para somar frações com denominadores diferentes, primeiro transformamo-las em fatias do mesmo tamanho! Por exemplo, um quarto mais um oitavo é igual a dois oitavos mais um oitavo, que dá três oitavos.',
-            html: `${svgFracPizza(3, 8)}
-                   <p class="center"><b>${frac(1, 4)} + ${frac(1, 8)} = ${frac(2, 8)} + ${frac(1, 8)} = ${frac(3, 8)}</b></p>
+            title: 'Partir as fatias no mesmo tamanho!',
+            say: 'Para somar frações com denominadores diferentes, primeiro transformamo-las em fatias do mesmo tamanho! Toca nos passos do laboratório para ver.',
+            html: `<div id="labFracAdd"></div>
                    <div class="rule warn"><p class="t">⚠️ Cuidado!</p><p><b>NUNCA somes os denominadores!</b> ${frac(1, 4)} + ${frac(1, 4)} = ${frac(2, 4)} = ${frac(1, 2)} (e NÃO ${frac(2, 8)})!</p></div>`
+          },
+          {
+            title: 'Subtrair e multiplicar os dois denominadores',
+            say: 'Na subtração também manténs o denominador e subtrais em cima. Se os denominadores não forem múltiplos, como um meio mais dois quintos, passas tudo para décimos.',
+            html: `${svgFracSubPizza(4, 1, 6)}
+                   <p class="center"><b>${frac(4, 6)} − ${frac(1, 6)} = ${frac(3, 6)} = ${frac(1, 2)}</b></p>
+                   <div class="rule good"><p class="t">🔄 Truque rápido</p><p>Para somar <span class="mexpr">${frac(1, 2)} + ${frac(2, 5)}</span>, usamos denominador <b>10</b>: <span class="mexpr">${frac(5, 10)} + ${frac(4, 10)} = ${frac(9, 10)}</span>.<br>E lembra-te: <b>1 inteiro</b> = ${frac(8, 8)} = ${frac(10, 10)}!</p></div>`
           }
         ],
         quickCheck: { q: `Teste rápido: quanto é ${frac(2, 7)} + ${frac(3, 7)}?`, o: [frac(5, 7), frac(5, 14), frac(6, 7)], a: 0, ex: 'Mesmo denominador (7): 2 + 3 = 5 → <b>5/7</b>!' },
         qs: [
-          { q: `Calcula: ${frac(4, 6)} − ${frac(1, 6)} (na forma irredutível).`, vis: svgFracPizza(3, 6), pt: '4 − 1 = 3, ficas com 3/6. Simplifica por 3!', o: [frac(1, 2), frac(1, 3), frac(5, 6)], a: 0, ex: `${frac(3, 6)} = <b>${frac(1, 2)}</b>.` },
+          { q: `Calcula: ${frac(4, 6)} − ${frac(1, 6)} (na forma irredutível).`, vis: svgFracSubPizza(4, 1, 6), pt: '4 − 1 = 3, ficas com 3/6. Simplifica por 3!', o: [frac(1, 2), frac(1, 3), frac(5, 6)], a: 0, ex: `${frac(3, 6)} = <b>${frac(1, 2)}</b>.` },
           { q: `Calcula: <b>1 − ${frac(5, 8)}</b>.`, pt: 'Escreve 1 como 8/8 e subtrai 5/8.', o: [frac(3, 8), frac(4, 8), frac(5, 8)], a: 0, ex: `${frac(8, 8)} − ${frac(5, 8)} = <b>${frac(3, 8)}</b>.` },
-          { q: `Calcula: ${frac(1, 4)} + ${frac(1, 8)}.`, pt: 'Transforma 1/4 em 2/8.', o: [frac(3, 8), frac(2, 12), frac(1, 2)], a: 0, ex: `${frac(2, 8)} + ${frac(1, 8)} = <b>${frac(3, 8)}</b>.` },
+          { q: `Calcula: ${frac(1, 4)} + ${frac(1, 8)}.`, pt: 'Transforma 1/4 em 2/8.', o: [frac(3, 8), frac(2, 12), frac(1, 2)], a: 0, why: ['', 'Nunca somes os denominadores (4 + 8)! Transforma 1/4 em 2/8.', '1/4 + 1/4 é que dá 1/2; 1/8 é metade de 1/4!'], ex: `${frac(2, 8)} + ${frac(1, 8)} = <b>${frac(3, 8)}</b>.` },
           { q: `Calcula: ${frac(1, 2)} + ${frac(2, 5)}.`, pt: 'Denominador comum = 10: 5/10 + 4/10.', o: [frac(9, 10), frac(3, 7), frac(7, 10)], a: 0, ex: `${frac(5, 10)} + ${frac(4, 10)} = <b>${frac(9, 10)}</b>.` },
           { q: `Calcula: ${frac(2, 3)} − ${frac(1, 6)} (na forma irredutível).`, pt: '2/3 = 4/6. Agora faz 4/6 − 1/6 = 3/6.', o: [frac(1, 2), frac(1, 3), frac(5, 6)], a: 0, ex: `${frac(4, 6)} − ${frac(1, 6)} = ${frac(3, 6)} = <b>${frac(1, 2)}</b>.` },
           { type: 'type', q: `Qual é o numerador em falta para completar a unidade? ${frac(3, 10)} + ${frac('?', 10)} = 1`, pt: 'Quanto falta a 3 para chegar a 10?', a: ['7'], ex: `3 + 7 = 10, logo falta <b>7</b> (${frac(7, 10)}).` },
@@ -2245,20 +2437,25 @@ const UNITS = [
       },
       {
         id: 'u3_div', ic: '4', en: 'Divisão de frações e inverso', pt: 'Multiplicar pelo inverso do divisor',
-        rule: '<b>Inverso</b> de a/b é b/a. O inverso de 4 é 1/4.<br><b>Dividir frações:</b> <b>Mantém</b> a 1.ª fração, <b>troca</b> ÷ por ×, <b>inverte</b> a 2.ª fração!<br>Ex.: (3/5) ÷ (1/4) = (3/5) × (4/1) = 12/5.',
+        rule: '<b>Inverso</b> de a/b é b/a. O inverso de 4 é 1/4.<br><b>Dividir frações:</b> <b>Mantém</b> a 1.ª fração, <b>troca</b> ÷ por ×, <b>inverte</b> a 2.ª fração!<br>Ex.: (2/3) ÷ (1/5) = (2/3) × (5/1) = 10/3.',
         slides: [
+          {
+            title: 'O que significa dividir por uma fração?',
+            say: 'Dividir três litros por meio litro é perguntar quantas latas de meio litro cabem em três litros: cabem seis! E o inverso de sete é um sétimo.',
+            html: `${svgFracDivCans()}
+                   <div class="rule"><p class="t">💡 Lembra-te do inverso!</p><p>Para achar o inverso trocas cima com baixo: o inverso de <b>7</b> (<span class="mexpr">${frac(7, 1)}</span>) é <span class="mexpr"><b>${frac(1, 7)}</b></span>!</p></div>`
+          },
           {
             title: 'O truque M.T.I. da divisão de frações!',
             say: 'Para dividir duas frações, mantemos a primeira, trocamos o sinal de dividir por vezes, e invertemos a segunda fração!',
-            html: `<div class="rule good"><p class="t">🚀 Mantém • Troca • Inverte</p><p><b>${frac(3, 5)} ÷ ${frac(1, 4)}</b> = ${frac(3, 5)} <b>×</b> ${frac(4, 1)} = <b>${frac(12, 5)}</b></p></div>
-                   <div class="rule"><p class="t">💡 Lembra-te do inverso!</p><p>O inverso de <b>7</b> (que é ${frac(7, 1)}) é <b>${frac(1, 7)}</b>!</p></div>`
+            html: `<div class="rule good"><p class="t">🚀 Mantém • Troca • Inverte</p><p><span class="mexpr"><b>${frac(2, 3)} ÷ ${frac(1, 5)}</b> = ${frac(2, 3)} <b>×</b> ${frac(5, 1)} = <b>${frac(10, 3)}</b></span></p></div>`
           }
         ],
         quickCheck: { q: `Teste rápido: qual é o inverso de <b>5</b>?`, o: [frac(1, 5), '5', '0'], a: 0, ex: '5 × 1/5 = 1 → o inverso de 5 é <b>1/5</b>!' },
         qs: [
-          { q: `Qual é o <b>inverso</b> de ${frac(3, 7)}?`, pt: 'Troca cima com baixo!', o: [frac(7, 3), frac(1, 7), frac(3, 1)], a: 0, ex: `O inverso de ${frac(3, 7)} é <b>${frac(7, 3)}</b>.` },
-          { q: `Calcula: ${frac(3, 5)} ÷ ${frac(1, 4)}.`, pt: 'Mantém 3/5, troca para ×, inverte 1/4 para 4/1.', o: [frac(12, 5), frac(3, 20), frac(4, 5)], a: 0, ex: `${frac(3, 5)} × 4 = <b>${frac(12, 5)}</b>.` },
-          { q: `Calcula: ${frac(3, 2)} ÷ 7.`, pt: 'O inverso de 7 é 1/7 → faz 3/2 × 1/7.', o: [frac(3, 14), frac(21, 2), frac(10, 2)], a: 0, ex: `${frac(3, 2)} × ${frac(1, 7)} = <b>${frac(3, 14)}</b>.` },
+          { q: `Qual é o <b>inverso</b> de ${frac(3, 7)}?`, pt: 'Troca cima com baixo!', o: [frac(7, 3), frac(1, 7), frac(3, 1)], a: 0, why: ['', 'Trocaste o numerador por 1 em vez de inverter 3 e 7.', 'Falta manter o 7 em cima!'], ex: `O inverso de ${frac(3, 7)} é <b>${frac(7, 3)}</b>.` },
+          { q: `Calcula: ${frac(3, 5)} ÷ ${frac(1, 4)}.`, pt: 'Mantém 3/5, troca para ×, inverte 1/4 para 4/1.', o: [frac(12, 5), frac(3, 20), frac(4, 5)], a: 0, why: ['', 'Multiplicaste sem inverter 1/4! Inverte a 2.ª fração para 4/1.', 'Multiplica em cima (3 × 4 = 12), não somes!'], ex: `${frac(3, 5)} × 4 = <b>${frac(12, 5)}</b>.` },
+          { q: `Calcula: ${frac(3, 2)} ÷ 7.`, pt: 'O inverso de 7 é 1/7 → faz 3/2 × 1/7.', o: [frac(3, 14), frac(21, 2), frac(10, 2)], a: 0, why: ['', '7 não é 1/7: o inverso de 7 é 1/7, por isso multiplica 2 × 7 em baixo!', 'Na divisão de frações multiplicamos pelo inverso, não somamos!'], ex: `${frac(3, 2)} × ${frac(1, 7)} = <b>${frac(3, 14)}</b>.` },
           { type: 'type', q: `A Maria tem <b>3 latas</b> de comida de gato. Cada gato come ${frac(1, 2)} lata por dia. Para quantos dias dá a comida para um gato?`, pt: 'Calcula 3 ÷ (1/2) = 3 × 2.', a: ['6'], ex: `3 ÷ ${frac(1, 2)} = 3 × 2 = <b>6</b> dias.` },
           { q: `Qual é o número em falta? <b><span class="gap"></span> × ${frac(5, 3)} = 1</b>`, pt: 'Que fração é o inverso de 5/3?', o: [frac(3, 5), frac(5, 3), '1'], a: 0, ex: `${frac(3, 5)} × ${frac(5, 3)} = 1.` },
           { q: `Calcula: <b>${frac(2, 5)} ÷ ${frac(2, 5)}</b>.`, pt: 'Qualquer número (≠0) dividido por ele próprio dá...', o: ['1', '0', frac(4, 25)], a: 0, ex: 'Um número dividido por ele próprio dá sempre <b>1</b>!' },
@@ -2293,7 +2490,7 @@ const UNITS = [
         checks: [
           { l: 'Usa a palavra "inverso"', re: /inverso/i },
           { l: 'Menciona multiplicar ou vezes', re: /(multiplic|vezes|×)/i },
-          { l: 'Escreve pelo menos 2 frases (. ! ?)', fn: t => (t.match(/[.!?]/g) || []).length >= 2 }
+          { l: 'Escreve pelo menos 2 frases (. ! ?)', fn: t => countSentences(t) >= 2 }
         ],
         model: 'Para dividir duas frações, primeiro mantenho a primeira fração (3/4). Depois, troco o sinal de dividir por vezes (multiplicar). Por fim, multiplico pelo inverso de 1/2 (que é 2/1) e obtenho 6/4, que simplificado dá 3/2.'
       }
@@ -2311,7 +2508,7 @@ const SHOP_WARDROBE = [
   { id: 'gl_gold', slot: 'glasses', name: 'Óculos Dourados', sub: 'Armação brilhante', price: 14, emo: '👓' },
   { id: 'gl_star', slot: 'glasses', name: 'Óculos Índigo', sub: 'Estilo geometria', price: 20, emo: '🕶️' },
   { id: 'scarf_indigo', slot: 'scarf', name: 'Cachecol Índigo', sub: 'Quentinho para estudar', price: 15, emo: '🧣' },
-  { id: 'scarf_gold', slot: 'scarf', name: 'Cachecol Dourado', sub: 'Brilha com estrelas', price: 24, emo: '✨' },
+  { id: 'scarf_gold', slot: 'scarf', name: 'Cachecol Dourado', sub: 'Brilha com estrelas', price: 24, emo: '🧣' },
   { id: 'bag_star', slot: 'bag', name: 'Mochila Estrela', sub: 'Guarda o caderno MX6', price: 18, emo: '🎒' },
   { id: 'bag_geo', slot: 'bag', name: 'Mochila Triângulo', sub: 'Esquadro e transferidor', price: 24, emo: '📐' }
 ];
@@ -2452,6 +2649,14 @@ let V = {
   ordStatus: null,
   fbMsg: '',
   fbType: '',
+  scratchOpen: false,
+  scratchText: '',
+  confirmBuyId: null,
+  lab: {
+    primes: { rem: 24, steps: [] },
+    rosette: { deg: 0, axes: false },
+    frac: { step: 0 }
+  },
   // Result state
   lastRes: null,
   // Writing state
@@ -2490,6 +2695,68 @@ function getSectionPool(sec) {
   return sec.kind === 'chunked' ? sec.batches.flatMap(b => b.qs) : (sec.qs || []);
 }
 
+function randPick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function genDynamicUnitQs(uId) {
+  if (uId === 'u1') {
+    const b1 = randPick([2, 3, 5, 7]), e1 = randPick([2, 3, 4]), e2 = randPick([2, 3, 5]);
+    const k2 = randPick([2, 3, 4, 5, 6]), a2 = randPick([2, 3, 4, 5]);
+    const p3 = randPick([11, 13, 17, 19, 23, 29]);
+    const comps = shuffle([9, 15, 21, 25, 27, 33]).slice(0, 2);
+    const mdcPair = randPick([[12, 18, 6, 3], [8, 12, 4, 2], [15, 25, 5, 3], [14, 21, 7, 3]]);
+    const mmcPair = randPick([[4, 6, 12], [6, 9, 18], [4, 10, 20], [6, 8, 24]]);
+    const b6 = randPick([4, 9, 12, 25]), add6 = randPick([3, 5, 7]);
+    return [
+      { _isDyn: true, q: `Calcula sob a forma de potência: <b>${b1}<sup>${e1}</sup> × ${b1}<sup>${e2}</sup></b>.`, pt: `Mesma base (${b1}): mantém a base e soma os expoentes.`, o: [`${b1}<sup>${e1 + e2}</sup>`, `${b1}<sup>${e1 * e2}</sup>`, `${b1 * 2}<sup>${e1 + e2}</sup>`], a: 0, why: ['', 'Na multiplicação com a mesma base SOMAMOS os expoentes, não os multiplicamos!', 'A base mantém-se igual, não se soma nem multiplica!'], ex: `${b1}<sup>${e1}+${e2}</sup> = <b>${b1}<sup>${e1 + e2}</sup></b>.` },
+      { _isDyn: true, type: 'type', q: `Qual é o valor numérico de <b>${k2} + ${a2}<sup>2</sup></b>?`, pt: `Calcula primeiro a potência (${a2} × ${a2}) e só depois soma ${k2}.`, a: [String(k2 + a2 * a2)], ex: `${k2} + ${a2 * a2} = <b>${k2 + a2 * a2}</b>.` },
+      { _isDyn: true, q: 'Qual destes números é <b>primo</b>?', pt: 'Só tem dois divisores: 1 e ele próprio.', o: [String(p3), String(comps[0]), String(comps[1])], a: 0, ex: `<b>${p3}</b> é primo porque só se divide por 1 e por ${p3}.` },
+      { _isDyn: true, q: `Qual é o <b>m.d.c.(${mdcPair[0]}, ${mdcPair[1]})</b>?`, pt: `Procura o maior número que divide ${mdcPair[0]} e ${mdcPair[1]} ao mesmo tempo.`, o: [String(mdcPair[2]), String(mdcPair[3]), String(mdcPair[0] * 2)], a: 0, ex: `m.d.c.(${mdcPair[0]}, ${mdcPair[1]}) = <b>${mdcPair[2]}</b>.` },
+      { _isDyn: true, type: 'type', q: `Qual é o <b>m.m.c.(${mmcPair[0]}, ${mmcPair[1]})</b>?`, pt: `Procura o menor múltiplo comum diferente de zero de ${mmcPair[0]} e ${mmcPair[1]}.`, a: [String(mmcPair[2])], ex: `m.m.c.(${mmcPair[0]}, ${mmcPair[1]}) = <b>${mmcPair[2]}</b>.` },
+      { _isDyn: true, q: `Qual é o valor de <b>${b6}<sup>0</sup> + ${add6}</b>?`, pt: 'Qualquer número (≠0) elevado a 0 dá 1!', o: [String(1 + add6), String(add6), String(b6 + add6)], a: 0, ex: `1 + ${add6} = <b>${1 + add6}</b>.` }
+    ];
+  }
+  if (uId === 'u2') {
+    const c1 = randPick([15, 22, 34, 42, 58, 65]);
+    const s2 = randPick([45, 65, 75, 115, 125, 140]);
+    const tp = randPick([[45, 65], [50, 75], [35, 85], [55, 65], [40, 80]]);
+    const poly = randPick([['triângulo equilátero', 3, 120, 90, 60], ['quadrado', 4, 90, 60, 120], ['pentágono regular', 5, 72, 60, 45], ['hexágono regular', 6, 60, 72, 45]]);
+    const ros = randPick([[4, 90, 60, 45], [5, 72, 60, 90], [6, 60, 72, 45], [8, 45, 60, 36]]);
+    const extA = randPick([40, 55, 70, 80, 110]);
+    return [
+      { _isDyn: true, type: 'type', q: `Dois ângulos são <b>complementares</b>. Um mede <b>${c1}°</b>. Quanto mede o outro (em graus)?`, vis: svgAnglePair(c1, 'x', 'comp'), pt: `Faz 90 − ${c1}.`, a: [String(90 - c1), `${90 - c1}°`], ex: `90° − ${c1}° = <b>${90 - c1}°</b>.` },
+      { _isDyn: true, q: `Dois ângulos são <b>suplementares</b>. Um mede <b>${s2}°</b>. Quanto mede o outro?`, pt: `Suplementares somam 180°: faz 180 − ${s2}.`, o: [`${180 - s2}°`, `${Math.abs(90 - s2)}°`, `${180 + s2}°`], a: 0, ex: `180° − ${s2}° = <b>${180 - s2}°</b>.` },
+      { _isDyn: true, type: 'type', q: `Num triângulo, dois ângulos internos medem <b>${tp[0]}°</b> e <b>${tp[1]}°</b>. Quanto mede o terceiro (x)?`, vis: svgTriangle(`${tp[0]}°`, `${tp[1]}°`, 'x'), pt: `Soma os dois e subtrai a 180°.`, a: [String(180 - tp[0] - tp[1]), `${180 - tp[0] - tp[1]}°`], ex: `180° − (${tp[0]}° + ${tp[1]}°) = <b>${180 - tp[0] - tp[1]}°</b>.` },
+      { _isDyn: true, q: `Qual é o ângulo ao centro entre dois vértices seguidos de um <b>${poly[0]}</b> (${poly[1]} lados)?`, pt: `Divide 360° por ${poly[1]}.`, o: [`${poly[2]}°`, `${poly[3]}°`, `${poly[4]}°`], a: 0, ex: `360° ÷ ${poly[1]} = <b>${poly[2]}°</b>.` },
+      { _isDyn: true, q: `Qual é o <b>ângulo mínimo de rotação</b> desta rosácea com ${ros[0]} pétalas?`, vis: svgRosette(ros[0], true), pt: `Divide 360° por ${ros[0]}.`, o: [`${ros[1]}°`, `${ros[2]}°`, `${ros[3]}°`], a: 0, ex: `360° ÷ ${ros[0]} = <b>${ros[1]}°</b>.` },
+      { _isDyn: true, q: `Um ângulo interno de um triângulo mede <b>${extA}°</b>. Quanto mede o ângulo <b>externo</b> adjacente?`, pt: `Interno + externo = 180°.`, o: [`${180 - extA}°`, `${extA}°`, `${360 - extA}°`], a: 0, ex: `180° − ${extA}° = <b>${180 - extA}°</b>.` }
+    ];
+  }
+  const sim = randPick([[6, 9, 2, 3, 1, 3], [8, 12, 2, 3, 4, 3], [10, 15, 2, 5, 3, 5], [6, 10, 3, 5, 1, 5], [9, 12, 3, 4, 3, 8]]);
+  const sub1 = randPick([[5, 2, 3], [7, 3, 4], [8, 3, 5], [9, 4, 5], [10, 3, 7]]);
+  const mul = randPick([[2, 3, 1, 5, 2, 15, 3, 8], [3, 4, 1, 5, 3, 20, 4, 9], [2, 5, 3, 7, 6, 35, 5, 12], [1, 3, 2, 5, 2, 15, 3, 8]]);
+  const ofQ = randPick([[1, 4, 20, 5], [2, 5, 25, 10], [3, 4, 16, 12], [2, 3, 18, 12]]);
+  const powF = randPick([[2, 3, 4, 9, 6], [3, 4, 9, 16, 8], [2, 5, 4, 25, 10], [3, 5, 9, 25, 10]]);
+  const invF = randPick([[4, 7], [5, 9], [2, 9], [5, 8]]);
+  return [
+    { _isDyn: true, q: `Qual é a fração irredutível equivalente a ${frac(sim[0], sim[1])}?`, pt: 'Divide o numerador e o denominador pelo mesmo divisor.', o: [frac(sim[2], sim[3]), frac(sim[4], sim[5]), frac(sim[1], sim[0])], a: 0, ex: `Simplificando ${frac(sim[0], sim[1])} obtemos <b>${frac(sim[2], sim[3])}</b>.` },
+    { _isDyn: true, q: `Calcula: <b>1 − ${frac(sub1[1], sub1[0])}</b>.`, pt: `Escreve 1 como ${sub1[0]}/${sub1[0]}.`, o: [frac(sub1[2], sub1[0]), frac(1, sub1[0]), frac(sub1[1], sub1[0])], a: 0, ex: `${frac(sub1[0], sub1[0])} − ${frac(sub1[1], sub1[0])} = <b>${frac(sub1[2], sub1[0])}</b>.` },
+    { _isDyn: true, q: `Calcula: ${frac(mul[0], mul[1])} × ${frac(mul[2], mul[3])}.`, pt: 'Multiplica numerador com numerador e denominador com denominador.', o: [frac(mul[4], mul[5]), frac(mul[6], mul[7]), frac(mul[1], mul[3])], a: 0, ex: `Cima × cima e baixo × baixo → <b>${frac(mul[4], mul[5])}</b>.` },
+    { _isDyn: true, type: 'type', q: `Calcula <b>${frac(ofQ[0], ofQ[1])} de ${ofQ[2]}</b>.`, pt: `Calcula (${ofQ[0]} × ${ofQ[2]}) ÷ ${ofQ[1]}.`, a: [String(ofQ[3])], ex: `${frac(ofQ[0], ofQ[1])} × ${ofQ[2]} = <b>${ofQ[3]}</b>.` },
+    { _isDyn: true, q: `Calcula a potência: <b>(${frac(powF[0], powF[1])})<sup>2</sup></b>.`, pt: 'Eleva o numerador ao quadrado e o denominador ao quadrado.', o: [frac(powF[2], powF[3]), frac(powF[2], powF[4]), frac(powF[0], powF[3])], a: 0, ex: `<b>${frac(powF[2], powF[3])}</b>.` },
+    { _isDyn: true, q: `Qual é o <b>inverso</b> de ${frac(invF[0], invF[1])}?`, pt: 'Troca cima com baixo!', o: [frac(invF[1], invF[0]), frac(1, invF[1]), frac(invF[0], 1)], a: 0, ex: `O inverso de ${frac(invF[0], invF[1])} é <b>${frac(invF[1], invF[0])}</b>.` }
+  ];
+}
+
+function prepQuestion(q) {
+  const nq = Object.assign({}, q);
+  if (!nq.type && Array.isArray(nq.o) && nq.o.length > 1) {
+    const idxs = shuffle(nq.o.map((_, i) => i));
+    nq.o = idxs.map(i => q.o[i]);
+    nq.a = idxs.indexOf(q.a);
+    if (Array.isArray(q.why)) nq.why = idxs.map(i => q.why[i] || '');
+  }
+  return nq;
+}
+
 function buildUnitMixQuestions(u) {
   const pool = [];
   u.sections.forEach(s => {
@@ -2498,7 +2765,9 @@ function buildUnitMixQuestions(u) {
       pool.push(Object.assign({}, q, { _rule: s.rule || '', _srcU: u.id, _srcS: s.id, _srcIdx: idx }));
     });
   });
-  return shuffle(pool).slice(0, 12);
+  const picked = shuffle(pool).slice(0, 6);
+  const dyn = genDynamicUnitQs(u.id);
+  return shuffle(picked.concat(dyn));
 }
 
 let toastTimer = null;
@@ -2542,6 +2811,7 @@ function goHome() {
   clearPinTimer();
   closeTourIfOpen();
   V.storyPlaying = false;
+  V.confirmBuyId = null;
   V.screen = 'home';
   V.evidenceModal = null;
   render();
@@ -2552,6 +2822,7 @@ function openUnit(uId) {
   stopSpeak();
   clearPinTimer();
   closeTourIfOpen();
+  V.confirmBuyId = null;
   V.screen = 'unit';
   V.unitId = uId;
   render();
@@ -2640,7 +2911,7 @@ function openUnitTest(uId, forceRestart = false) {
   V.unitId = uId;
   V.secId = sId;
   const saved = !forceRestart ? getQSave(uId, sId) : null;
-  if (saved && saved.qIdx < saved.total && saved.qRefs) {
+  if (saved && saved.qIdx < saved.total && (saved.qList || saved.qRefs)) {
     V.screen = 'resume_prompt';
     render();
     window.scrollTo(0, 0);
@@ -2655,6 +2926,9 @@ function resumeSavedQuiz() {
   const sec = findSec(V.unitId, V.secId);
   if (!saved || !sec) return openSection(V.unitId, V.secId, true);
   if (sec.isMix) {
+    if (Array.isArray(saved.qList) && saved.qList.length) {
+      return startQuiz(V.unitId, V.secId, saved.qList, 'normal', saved);
+    }
     if (!saved.qRefs) return openUnitTest(V.unitId, true);
     const qs = saved.qRefs.map(ref => {
       const srcSec = findSec(ref.u, ref.s);
@@ -2673,7 +2947,7 @@ function startQuiz(uId, sId, qs, mode = 'normal', restore = null) {
   V.screen = 'quiz';
   V.unitId = uId;
   V.secId = sId;
-  V.qList = qs;
+  V.qList = (restore && Array.isArray(restore.qList)) ? restore.qList : qs.map(prepQuestion);
   V.qMode = mode;
   V.qIdx = restore ? restore.qIdx : 0;
   V.firstTryOk = restore ? restore.firstTryOk : 0;
@@ -2716,9 +2990,20 @@ function resetQuestionUI() {
   V.ordStatus = null;
   V.fbMsg = '';
   V.fbType = '';
+  V.scratchOpen = false;
+  V.scratchText = '';
   if (q && q.type === 'type') {
     const target = String(q.a[0]).replace(/°/g, '');
-    V.tileBank = shuffle(target.split('')).map((ch, i) => ({ id: i, ch, used: false }));
+    let rawTiles = target.split('');
+    if (/^\d+$/.test(target)) {
+      const targetLen = Math.max(6, rawTiles.length + 2);
+      const decoys = shuffle(['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']);
+      for (const d of decoys) {
+        if (rawTiles.length >= targetLen) break;
+        if (!rawTiles.includes(d) || rawTiles.length >= target.length) rawTiles.push(d);
+      }
+    }
+    V.tileBank = shuffle(rawTiles).map((ch, i) => ({ id: i, ch, used: false }));
   }
   if (q && q.type === 'order') {
     V.tileBank = shuffle(q.a.map((txt, i) => ({ id: i, txt, used: false })));
@@ -2745,11 +3030,13 @@ function recordOutcome(q, okFirstTry) {
     return;
   }
   if (!okFirstTry && srcU && srcS) {
-    if (!S.desafios[qKey]) {
-      S.desafios[qKey] = { u: srcU, s: srcS, qIdx: realIdx, streakOk: 0, misses: 1 };
-    } else {
-      S.desafios[qKey].streakOk = 0;
-      S.desafios[qKey].misses += 1;
+    if (!q._isDyn) {
+      if (!S.desafios[qKey]) {
+        S.desafios[qKey] = { u: srcU, s: srcS, qIdx: realIdx, streakOk: 0, misses: 1 };
+      } else {
+        S.desafios[qKey].streakOk = 0;
+        S.desafios[qKey].misses += 1;
+      }
     }
     const cleanQ = htmlToSpeech(q.q).replace(/espaço em branco/g, '___').slice(0, 110);
     if (!S.wrongCounts[qKey]) S.wrongCounts[qKey] = { text: cleanQ, count: 0 };
@@ -2793,7 +3080,8 @@ function answerMC(idx) {
       focusNextIfDesktop();
     } else {
       V.fbType = 'try';
-      V.fbMsg = 'Quase! Vê a ajuda e tenta outra opção com calma.';
+      const diag = Array.isArray(q.why) && q.why[idx] ? q.why[idx] + ' ' : '';
+      V.fbMsg = diag + 'Vê a ajuda e tenta outra opção com calma.';
       render();
     }
   }
@@ -2858,6 +3146,12 @@ function revealOneChar() {
   if (V.curDone) return;
   const q = V.qList[V.qIdx];
   const target = String(q.a[0]).replace(/°/g, '');
+  if (target.length <= 1) {
+    V.curHintOpen = true;
+    showToast('Só tem 1 dígito — vê a Ajuda e tenta primeiro!');
+    render();
+    return;
+  }
   const cur = V.typeVal;
   let keep = '';
   for (let i = 0; i < target.length; i++) {
@@ -2971,7 +3265,7 @@ function saveProgressSnapshot() {
       qMode: V.qMode
     };
     if (V.secId === `${V.unitId}_mix`) {
-      snap.qRefs = V.qList.map(q => ({ u: q._srcU, s: q._srcS, i: q._srcIdx }));
+      snap.qList = V.qList;
     }
     setQSave(V.unitId, V.secId, snap);
   }
@@ -3244,12 +3538,19 @@ function buyOrEquipWardrobe(id) {
   const item = SHOP_WARDROBE.find(x => x.id === id);
   if (!item) return;
   if (S.wardrobeOwned.includes(id)) {
+    V.confirmBuyId = null;
     S.equipped[item.slot] = S.equipped[item.slot] === id ? null : id;
     saveState();
     render();
     return;
   }
-  if (S.coins < item.price) { showToast(`Faltam ${item.price - S.coins} moedas! Faz mais um treino.`); return; }
+  if (S.coins < item.price) { V.confirmBuyId = null; showToast(`Faltam ${item.price - S.coins} moedas! Faz mais um treino.`); return; }
+  if (V.confirmBuyId !== id) {
+    V.confirmBuyId = id;
+    render();
+    return;
+  }
+  V.confirmBuyId = null;
   S.coins -= item.price;
   S.wardrobeOwned.push(id);
   S.equipped[item.slot] = id;
@@ -3263,7 +3564,13 @@ function buyOrEquipWardrobe(id) {
 function buyRoomItem(id) {
   const item = SHOP_ROOM.find(x => x.id === id);
   if (!item || S.roomOwned.includes(id)) return;
-  if (S.coins < item.price) { showToast(`Faltam ${item.price - S.coins} moedas!`); return; }
+  if (S.coins < item.price) { V.confirmBuyId = null; showToast(`Faltam ${item.price - S.coins} moedas!`); return; }
+  if (V.confirmBuyId !== id) {
+    V.confirmBuyId = id;
+    render();
+    return;
+  }
+  V.confirmBuyId = null;
   S.coins -= item.price;
   S.roomOwned.push(id);
   checkBadges();
@@ -3490,6 +3797,10 @@ function renderHome() {
         <button class="sm-btn ${S.opts.alwaysHint ? 'on' : ''}" onclick="S.opts.alwaysHint=!S.opts.alwaysHint;saveState();render()">${S.opts.alwaysHint ? '✅ Ligada' : 'Desligada'}</button>
       </div>
       <div class="opt-row">
+        <span>Espaçamento de leitura extra</span>
+        <button class="sm-btn ${S.opts.wideSpace ? 'on' : ''}" onclick="S.opts.wideSpace=!S.opts.wideSpace;applyTheme();saveState();render()">${S.opts.wideSpace ? '📖 Largo' : 'Normal'}</button>
+      </div>
+      <div class="opt-row">
         <span>Sons de acerto e erro</span>
         <div class="row" style="gap:6px">
           <button type="button" class="sm-btn ${S.opts.sfx ? 'on' : ''}" onclick="S.opts.sfx=!S.opts.sfx;saveState();if(S.opts.sfx)chime(true);render()">${S.opts.sfx ? '🔊 Ligados' : '🔇 Desligados'}</button>
@@ -3576,6 +3887,111 @@ function renderResumePrompt() {
     </div>`;
 }
 
+function renderLabPrimes() {
+  const lp = V.lab.primes;
+  const done = lp.rem === 1;
+  let rows = '';
+  let cur = 24;
+  lp.steps.forEach(p => {
+    rows += `<div class="ladder-row"><span>${cur}</span><span class="ladder-div">${p}</span></div>`;
+    cur = Math.round(cur / p);
+  });
+  rows += `<div class="ladder-row"><span style="color:${done ? 'var(--ok)' : 'var(--fg)'}">${lp.rem}</span><span class="ladder-div">${done ? '✓' : '?'}</span></div>`;
+  return `<div class="lab-box center">
+    <b>🔬 Laboratório: Escada de Fatores de 24</b>
+    <p class="muted" style="font-size:14px">Toca nos fatores primos até chegar a 1:</p>
+    <div class="mt8">${rows}</div>
+    ${done ? `<div class="fb ok mt8">🎉 24 = <b>2 × 2 × 2 × 3</b> = <b>2³ × 3</b></div>` : `<div class="row mt8" style="justify-content:center">
+      ${[2, 3, 5].map(p => `<button type="button" class="sm-btn" onclick="tapLabPrime(${p})">÷ ${p}</button>`).join('')}
+    </div>`}
+    <button type="button" class="sm-btn mt8" onclick="resetLabPrimes()">↺ Recomeçar</button>
+  </div>`;
+}
+function tapLabPrime(p) {
+  const lp = V.lab.primes;
+  if (lp.rem === 1) return;
+  if (lp.rem % p === 0) {
+    chime(true);
+    lp.steps.push(p);
+    lp.rem = lp.rem / p;
+    mountLessonLab();
+  } else {
+    chime(false);
+    showToast(`${lp.rem} não é divisível por ${p}. Experimenta outro primo!`);
+  }
+}
+function resetLabPrimes() {
+  V.lab.primes = { rem: 24, steps: [] };
+  mountLessonLab();
+}
+
+function renderLabRosette() {
+  const lr = V.lab.rosette;
+  return `<div class="lab-box center">
+    <b>🔬 Laboratório: Roda a Rosácea (6 motivos)</b>
+    <div style="display:flex;justify-content:center;margin:8px 0">
+      <div style="transition:transform 0.35s ease;transform:rotate(${lr.deg}deg)">${svgRosette(6, true, lr.axes).replace('<div class="vis-box">', '').replace('</div>', '')}</div>
+    </div>
+    <p class="muted" style="font-size:14px">Rotação atual: <b>${lr.deg}°</b> (encaixa igual a cada 60°!)</p>
+    <div class="row mt8" style="justify-content:center">
+      <button type="button" class="sm-btn on" onclick="spinLabRosette()">↻ Rodar +60°</button>
+      <button type="button" class="sm-btn ${lr.axes ? 'on' : ''}" onclick="toggleLabAxes()">📐 ${lr.axes ? 'Esconder eixos' : 'Ver 6 eixos'}</button>
+    </div>
+  </div>`;
+}
+function spinLabRosette() { popSfx(); V.lab.rosette.deg += 60; mountLessonLab(); }
+function toggleLabAxes() { V.lab.rosette.axes = !V.lab.rosette.axes; mountLessonLab(); }
+
+function renderLabFracAdd() {
+  const st = V.lab.frac.step;
+  const W = 240, H = 42;
+  const drawSplit = (parts, filled, fillCol, xLabel) => {
+    const cw = W / parts;
+    let c = '';
+    for (let i = 0; i < parts; i++) {
+      c += `<rect x="${4 + i * cw}" y="4" width="${cw - 2}" height="32" rx="4" fill="${i < filled ? fillCol : 'transparent'}" stroke="${fillCol}" stroke-width="2.2"/>`;
+    }
+    return `<div style="margin:6px 0"><div style="font-size:14px;font-weight:700">${xLabel}</div><svg width="${W + 8}" height="${H}" viewBox="0 0 ${W + 8} ${H}">${c}</svg></div>`;
+  };
+  let body = '';
+  if (st === 0) {
+    body = drawSplit(2, 1, '#4454c7', `${frac(1, 2)} (metades)`) + drawSplit(3, 1, '#ea7528', `${frac(1, 3)} (terços)`) +
+      `<p class="muted" style="font-size:14px">As fatias têm tamanhos diferentes! Vamos parti-las em sextos (6 partes iguais).</p>`;
+  } else if (st === 1) {
+    body = drawSplit(6, 3, '#4454c7', `${frac(1, 2)} = ${frac(3, 6)}`) + drawSplit(6, 2, '#ea7528', `${frac(1, 3)} = ${frac(2, 6)}`) +
+      `<p class="muted" style="font-size:14px">Agora todas as partes são sextos (${frac(1, 6)})!</p>`;
+  } else {
+    let cells = '';
+    const cw = W / 6;
+    for (let i = 0; i < 6; i++) {
+      const col = i < 3 ? '#4454c7' : i < 5 ? '#ea7528' : 'transparent';
+      cells += `<rect x="${4 + i * cw}" y="4" width="${cw - 2}" height="32" rx="4" fill="${col}" stroke="#1d8a52" stroke-width="2.2"/>`;
+    }
+    body = `<div style="font-size:15px;font-weight:800">${frac(3, 6)} + ${frac(2, 6)} = ${frac(5, 6)} 🎉</div>
+      <svg width="${W + 8}" height="${H}" viewBox="0 0 ${W + 8} ${H}">${cells}</svg>
+      <p class="muted" style="font-size:14px">3 fatias azuis + 2 fatias laranjas = <b>5 sextos</b>!</p>`;
+  }
+  return `<div class="lab-box center">
+    <b>🔬 Laboratório: Somar ${frac(1, 2)} + ${frac(1, 3)}</b>
+    <div class="mt8">${body}</div>
+    <div class="row mt8" style="justify-content:center">
+      <button type="button" class="sm-btn ${st === 0 ? 'on' : ''}" onclick="setLabFracStep(0)">1. Original</button>
+      <button type="button" class="sm-btn ${st === 1 ? 'on' : ''}" onclick="setLabFracStep(1)">2. Partir em 6</button>
+      <button type="button" class="sm-btn ${st === 2 ? 'on' : ''}" onclick="setLabFracStep(2)">3. Juntar = 5/6</button>
+    </div>
+  </div>`;
+}
+function setLabFracStep(step) { chime(true); V.lab.frac.step = step; mountLessonLab(); }
+
+function mountLessonLab() {
+  const lp = document.getElementById('labPrimes');
+  if (lp) lp.innerHTML = renderLabPrimes();
+  const lr = document.getElementById('labRosette');
+  if (lr) lr.innerHTML = renderLabRosette();
+  const lf = document.getElementById('labFracAdd');
+  if (lf) lf.innerHTML = renderLabFracAdd();
+}
+
 function renderLesson() {
   const sec = findSec(V.unitId, V.secId);
   if (!sec) return renderHome();
@@ -3650,11 +4066,19 @@ function renderLesson() {
   return html;
 }
 
+function appendScratch(ch) {
+  V.scratchText += ch;
+  const el = document.getElementById('scratchTa');
+  if (el) { el.value = V.scratchText; el.focus(); }
+}
+
 function renderQuiz() {
   const q = V.qList[V.qIdx];
   if (!q) return renderHome();
   const sec = V.unitId && V.secId ? findSec(V.unitId, V.secId) : null;
-  const ruleHtml = q._rule || (sec && sec.rule) || '';
+  const batchRule = (V.qMode === 'chunked' && sec && sec.batches && sec.batches[V.batchIdx] && sec.batches[V.batchIdx].rule) || '';
+  const ruleHtml = q._rule || batchRule || (sec && sec.rule) || '';
+  const desEntry = (V.qMode === 'desafios' && q._dKey && S.desafios[q._dKey]) ? S.desafios[q._dKey] : null;
   const pct = Math.round(((V.qIdx + (V.curDone ? 1 : 0)) / V.qList.length) * 100);
   const backCall = V.qMode === 'desafios' ? 'goHome()' : `openUnit('${V.unitId}')`;
 
@@ -3675,10 +4099,22 @@ function renderQuiz() {
   }
 
   html += `<div class="card">
+    ${desEntry ? `<div class="mastery-pill">🎯 Domínio: ${desEntry.streakOk}/2 seguidas à 1.ª</div>` : ''}
     <div class="row" style="justify-content:space-between">
       <button class="sm-btn" onclick="speak(this.dataset.say)" data-say="${escAttr(q.q)}">🔊 Ouvir pergunta</button>
-      <button class="sm-btn ${V.curHintOpen ? 'on' : ''}" onclick="V.curHintOpen=!V.curHintOpen;render()">💡 Ajuda</button>
+      <div class="row" style="gap:6px">
+        <button class="sm-btn ${V.scratchOpen ? 'on' : ''}" onclick="V.scratchOpen=!V.scratchOpen;render()">📝 Rascunho</button>
+        <button class="sm-btn ${V.curHintOpen ? 'on' : ''}" onclick="V.curHintOpen=!V.curHintOpen;render()">💡 Ajuda</button>
+      </div>
     </div>
+    ${V.scratchOpen ? `<div class="scratch-box">
+      <div class="scratch-bar">
+        <span class="muted" style="font-size:13px">Caderno rápido:</span>
+        ${['×', '÷', '=', '²', '³', '°', '/', '−'].map(sym => `<button type="button" class="sm-btn" onclick="appendScratch('${sym}')">${sym}</button>`).join('')}
+        <button type="button" class="sm-btn" onclick="V.scratchText='';const el=document.getElementById('scratchTa');if(el)el.value=''">🗑️</button>
+      </div>
+      <textarea id="scratchTa" class="scratch-ta" placeholder="Faz aqui os teus cálculos à vontade..." oninput="V.scratchText=this.value">${esc(V.scratchText)}</textarea>
+    </div>` : ''}
     <div class="qtxt">${q.q}</div>
     ${q.vis || ''}
     ${V.curHintOpen && q.pt ? `<div class="rule"><p class="t">💡 Ajuda ${M().de}</p><p>${q.pt}</p></div>` : ''}`;
@@ -3875,7 +4311,7 @@ function renderWrite() {
   if (V.wStepMode) {
     html += sec.starters.map((st, i) => `<div class="mb8">
       <label class="muted" style="font-size:15px">Frase ${i + 1}:</label>
-      <input class="type-in" style="text-align:left;font-size:18px" value="${esc(V.wParts[i] || st)}" oninput="V.wParts[${i}]=this.value;syncStepWrite('${sec.id}')">
+      <textarea rows="2" class="w-step-ta" oninput="V.wParts[${i}]=this.value;syncStepWrite('${sec.id}')">${esc(V.wParts[i] || st)}</textarea>
     </div>`).join('');
   } else {
     html += `<div class="muted" style="font-size:15px">Inícios de frase (toca para juntar):</div>
@@ -3986,11 +4422,12 @@ function renderWardrobe() {
       ${SHOP_WARDROBE.map(it => {
         const own = S.wardrobeOwned.includes(it.id);
         const eq = S.equipped[it.slot] === it.id;
+        const conf = !own && V.confirmBuyId === it.id;
         return `<div class="shop-item ${eq ? 'eq' : ''}">
           <div style="font-size:32px">${it.emo}</div>
           <b>${it.name}</b>
           <span class="muted" style="font-size:13px">${it.sub}</span>
-          <button class="sm-btn ${eq ? 'on' : ''}" onclick="buyOrEquipWardrobe('${it.id}')">${eq ? '✓ Vestido' : own ? 'Vestir' : '🪙 ' + it.price}</button>
+          <button class="sm-btn ${eq || conf ? 'on' : ''}" onclick="buyOrEquipWardrobe('${it.id}')">${eq ? '✓ Vestido' : own ? 'Vestir' : conf ? `Confirmar (−${it.price} 🪙)?` : '🪙 ' + it.price}</button>
         </div>`;
       }).join('')}
     </div>
@@ -4006,11 +4443,12 @@ function renderRoom() {
     <div class="shop-grid">
       ${SHOP_ROOM.map(it => {
         const own = S.roomOwned.includes(it.id);
+        const conf = !own && V.confirmBuyId === it.id;
         return `<div class="shop-item ${own ? 'eq' : ''}">
           <div style="font-size:30px">${it.emo}</div>
           <b>${it.name}</b>
           <span class="muted" style="font-size:13px">${it.sub}</span>
-          <button class="sm-btn ${own ? 'on' : ''}" onclick="buyRoomItem('${it.id}')" ${own ? 'disabled' : ''}>${own ? '✓ No quarto' : '🪙 ' + it.price}</button>
+          <button class="sm-btn ${own || conf ? 'on' : ''}" onclick="buyRoomItem('${it.id}')" ${own ? 'disabled' : ''}>${own ? '✓ No quarto' : conf ? `Confirmar (−${it.price} 🪙)?` : '🪙 ' + it.price}</button>
         </div>`;
       }).join('')}
     </div>
@@ -4352,6 +4790,7 @@ function render() {
   }
   out += renderWelcomeModal();
   app.innerHTML = out;
+  mountLessonLab();
 }
 
 // Keyboard shortcuts for MC (1, 2, 3) and Enter -> Next
