@@ -87,7 +87,7 @@ html, body {
   word-spacing: 0.06em;
   letter-spacing: 0.01em;
   min-height: 100vh;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 button, input, textarea, select {
@@ -904,6 +904,41 @@ details[open] summary::after { content: '▴'; }
   pointer-events: none;
 }
 
+/* In-App Spotlight Tour (true cutout ring) */
+body.tour-open { padding-bottom: 300px; }
+.tour-catch { position: fixed; inset: 0; z-index: 1000; background: transparent; }
+.tour-ring {
+  position: fixed; z-index: 1001; pointer-events: none; border-radius: 22px;
+  border: 3.5px solid var(--yellow);
+  box-shadow: 0 0 0 9999px rgba(10, 18, 26, 0.76), 0 0 22px rgba(245, 183, 10, 0.35);
+}
+.tour-bub {
+  position: fixed; left: 0; right: 0; margin-inline: auto;
+  bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  width: min(600px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto; z-index: 1003;
+  background: var(--card); color: var(--fg);
+  border: 3px solid var(--yellow); border-radius: 24px;
+  padding: 16px 18px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.42);
+  display: flex; flex-direction: column; gap: 11px;
+}
+.tour-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tour-body { display: flex; align-items: center; gap: 14px; }
+.tour-title-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tour-name { display: flex; flex-direction: column; gap: 5px; margin-top: 8px; }
+.tour-name label { font-size: 15px; font-weight: 700; color: var(--accent); }
+.tour-name input {
+  width: 100%; box-sizing: border-box; padding: 10px 13px;
+  border-radius: 13px; border: 2px solid var(--accent);
+  background: var(--bg); color: var(--fg); font: inherit;
+  font-size: 18px; font-weight: 600; outline: none;
+}
+.tour-name input:focus { box-shadow: 0 0 0 3px var(--accent-soft); }
+.tour-nav { display: flex; gap: 10px; justify-content: flex-end; }
+.tour-nav button { flex: 1; padding: 10px 14px; font-size: 18px; }
+
 /* Narrow Mobile Portrait */
 @media (max-width: 440px) {
   html, body { font-size: 18px; }
@@ -916,6 +951,10 @@ details[open] summary::after { content: '▴'; }
   .badge-grid { grid-template-columns: 1fr; }
   .chip { font-size: 14px; padding: 4px 9px; }
   .balloon { min-width: 96px; min-height: 78px; font-size: 18px; }
+  .tour-bub { padding: 13px 14px; gap: 9px; border-radius: 20px; width: calc(100vw - 20px); }
+  .tour-body { gap: 10px; }
+  .tour-body svg { width: 52px; height: 52px; flex-shrink: 0; }
+  .tour-body p { font-size: 16px; line-height: 1.4; }
 }
 
 /* Short Landscape Phones / Compact Horizontal */
@@ -932,6 +971,18 @@ details[open] summary::after { content: '▴'; }
   .sticky-next .big { padding: 9px 14px; font-size: 18px; }
   .modal { padding: 14px 16px; max-height: calc(100dvh - 16px); }
   .modal svg { width: 70px; height: 70px; }
+  body.tour-open { padding-bottom: 185px; }
+  .tour-bub {
+    padding: 8px 12px; gap: 6px; border-radius: 16px;
+    width: min(680px, calc(100vw - 24px));
+    bottom: max(6px, env(safe-area-inset-bottom, 0px));
+  }
+  .tour-body { gap: 8px; }
+  .tour-body svg { width: 40px; height: 40px; flex-shrink: 0; }
+  .tour-body p { font-size: 15px; line-height: 1.3; margin: 2px 0 0; }
+  .tour-name { margin-top: 4px; gap: 3px; }
+  .tour-name input { padding: 6px 10px; font-size: 15px; }
+  .tour-nav button { padding: 7px 12px; font-size: 16px; }
 }
 </style>
 </head>
@@ -953,6 +1004,8 @@ function todayKey() {
 function defaultState() {
   return {
     mascotGender: null, // 'm' (o Bento) | 'f' (a Benta)
+    studentName: '',
+    tutDone: false,
     theme: null,        // 'light' | 'dark' | null (OS)
     coins: 20,
     streak: 0,
@@ -1001,6 +1054,23 @@ function loadState() {
 
 function saveState() {
   try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {}
+}
+
+function cleanName(s) {
+  return String(s || '').trim().replace(/\s+/g, ' ').slice(0, 24);
+}
+function setStudentName(s) {
+  S.studentName = cleanName(s);
+  saveState();
+}
+function hiName() {
+  return S.studentName ? ', ' + esc(S.studentName) : '';
+}
+function hiNamePlain() {
+  return S.studentName ? ', ' + S.studentName : '';
+}
+function praise(base) {
+  return S.studentName ? base.replace(/!$/, `, ${esc(S.studentName)}!`) : base;
 }
 
 // Mascot pronouns helper
@@ -2204,9 +2274,18 @@ function clearPinTimer() {
   if (V.pinTimer) { clearTimeout(V.pinTimer); V.pinTimer = null; }
 }
 
+function closeTourIfOpen() {
+  const tr = document.getElementById('tourroot');
+  if (tr) {
+    document.body.classList.remove('tour-open');
+    tr.remove();
+  }
+}
+
 function goHome() {
   stopSpeak();
   clearPinTimer();
+  closeTourIfOpen();
   V.storyPlaying = false;
   V.screen = 'home';
   V.evidenceModal = null;
@@ -2217,6 +2296,7 @@ function goHome() {
 function openUnit(uId) {
   stopSpeak();
   clearPinTimer();
+  closeTourIfOpen();
   V.screen = 'unit';
   V.unitId = uId;
   render();
@@ -2400,7 +2480,7 @@ function answerMC(idx) {
     V.curDone = true;
     V.curOk = true;
     V.fbType = 'ok';
-    V.fbMsg = (first ? 'Muito bem! ' : 'Conseguiste! ') + q.ex;
+    V.fbMsg = q.ex;
     recordOutcome(q, first);
     saveProgressSnapshot();
     render();
@@ -2444,7 +2524,7 @@ function checkTypeAnswer() {
     V.curDone = true;
     V.curOk = true;
     V.fbType = 'ok';
-    V.fbMsg = (first ? 'Excelente! ' : 'Muito bem! ') + q.ex;
+    V.fbMsg = q.ex;
     recordOutcome(q, first);
     saveProgressSnapshot();
     render();
@@ -2560,7 +2640,7 @@ function checkOrderAnswer() {
     V.curOk = true;
     V.ordStatus = { firstWrong: -1 };
     V.fbType = 'ok';
-    V.fbMsg = (first ? 'Ordem perfeita! ' : 'Muito bem! ') + q.ex;
+    V.fbMsg = q.ex;
     recordOutcome(q, first);
     saveProgressSnapshot();
     render();
@@ -2933,7 +3013,7 @@ function buildParentReport() {
   const totalSess = S.history.length;
   const avgPct = totalSess ? Math.round(S.history.reduce((a, h) => a + h.pct, 0) / totalSess) : 0;
   const lines = [
-    `📊 Relatório — Matemática ${M().com} (6.º Ano)`,
+    `📊 Relatório — Matemática ${M().com} (6.º Ano)${S.studentName ? ' — ' + S.studentName : ''}`,
     `Data: ${todayKey()}`,
     `Sequência: ${S.streak} dias | Moedas: ${S.coins} | Medalhas: ${S.badges.length}/${BADGES.length}`,
     `Sessões concluídas: ${totalSess} | Precisão média (1.ª tentativa): ${avgPct}%`,
@@ -2994,12 +3074,12 @@ function renderHome() {
     <div class="hero-info">
       <span class="pill">6.º Ano • MX6</span>
       <h1>Matemática ${m.com}</h1>
-      <div class="greet">Olá! Sou ${m.art} <b>${m.name}</b>. Vamos construir e treinar com calma e sem pressas!</div>
+      <div class="greet" id="herogreet">Olá${hiName()}! Sou ${m.art} <b>${m.name}</b>. Vamos construir e treinar com calma e sem pressas!</div>
     </div>
   </div>`;
 
   // Open Units
-  html += `<div class="sec-h">Unidades Abertas</div>`;
+  html += `<div class="sec-h">Unidades Abertas</div><div id="unitsList">`;
   openUnits.forEach((u, idx) => {
     const p = unitProgress(u);
     const pct = Math.round((p.done / p.total) * 100);
@@ -3016,6 +3096,7 @@ function renderHome() {
       </div>
     </button>`;
   });
+  html += `</div>`;
 
   // Mais section (Desafios + 2x2 grid)
   html += `<div class="sec-h">Mais</div>`;
@@ -3029,7 +3110,7 @@ function renderHome() {
     </button>`;
   }
 
-  html += `<div class="grid2">
+  html += `<div class="grid2" id="moreGrid">
     <button class="tile" onclick="V.screen='wardrobe';render()"><span class="emo">🧢</span><span class="lbl">Guarda-roupa</span><span class="sub">${S.wardrobeOwned.length - 1}/${SHOP_WARDROBE.length} itens</span></button>
     <button class="tile" onclick="V.screen='room';render()"><span class="emo">🏠</span><span class="lbl">Quarto</span><span class="sub">${S.roomOwned.length}/${SHOP_ROOM.length + 2} itens</span></button>
     <button class="tile" onclick="V.screen='cards';V.packResult=null;render()"><span class="emo">🃏</span><span class="lbl">Cartas</span><span class="sub">${S.cardsOwned.length}/${FACT_CARDS.length} cartas</span></button>
@@ -3046,8 +3127,12 @@ function renderHome() {
   }
 
   // Audio & Help Options Drawer
-  html += `<details class="optdrawer"><summary>⚙️ Opções de ajuda e som</summary>
+  html += `<details class="optdrawer" id="optDrawer"><summary>⚙️ Opções de ajuda e som</summary>
     <div class="opt-list">
+      <div class="opt-row" style="flex-wrap:wrap">
+        <label for="sname" style="font-weight:700">👤 O teu nome:</label>
+        <input id="sname" type="text" maxlength="24" autocomplete="given-name" placeholder="Escreve o teu nome" value="${esc(S.studentName)}" style="flex:1;min-width:150px;padding:7px 11px;border-radius:11px;border:2px solid var(--line);background:var(--bg);font-size:16px" oninput="updateStudentNameOpt(this.value)">
+      </div>
       <div class="opt-row">
         <span>Velocidade da voz (TTS)</span>
         <button class="sm-btn ${S.opts.slow ? 'on' : ''}" onclick="S.opts.slow=!S.opts.slow;saveState();render()">${S.opts.slow ? '🐢 Lento' : '🐇 Normal'}</button>
@@ -3059,6 +3144,10 @@ function renderHome() {
       <div class="opt-row">
         <span>Ajuda sempre aberta</span>
         <button class="sm-btn ${S.opts.alwaysHint ? 'on' : ''}" onclick="S.opts.alwaysHint=!S.opts.alwaysHint;saveState();render()">${S.opts.alwaysHint ? '✅ Ligada' : 'Desligada'}</button>
+      </div>
+      <div class="opt-row">
+        <span>Tutorial de apresentação</span>
+        <button type="button" class="sm-btn" onclick="showTutorial()">🦫 Ver tutorial inicial</button>
       </div>
     </div>
   </details>`;
@@ -3102,7 +3191,7 @@ function renderResumePrompt() {
     <div class="card center">
       ${beaverSVG('happy', 90, true)}
       <h2 class="mt8">${sec.en}</h2>
-      <p>Ficaste na pergunta <b>${saved.qIdx + 1} de ${saved.total}</b>. Queres continuar de onde paraste?</p>
+      <p>Ficaste na pergunta <b>${saved.qIdx + 1} de ${saved.total}</b>${hiName()}. Queres continuar de onde paraste?</p>
       <div class="row mt12">
         <button class="big green" onclick="resumeSavedQuiz()">▶ Continuar</button>
         <button class="big sec-btn" onclick="openSection('${V.unitId}','${V.secId}',true)">↺ Começar de novo</button>
@@ -3278,7 +3367,7 @@ function renderQuiz() {
   // Feedback box
   if (V.fbMsg) {
     html += `<div class="fb ${V.fbType}">
-      <div class="fb-head">${V.fbType === 'ok' ? beaverSVG('celebrate', 46, true) : beaverSVG('think', 46, true)}<span>${V.fbType === 'ok' ? 'Muito bem!' : 'Vamos ver juntos!'}</span></div>
+      <div class="fb-head">${V.fbType === 'ok' ? beaverSVG('celebrate', 46, true) : beaverSVG('think', 46, true)}<span>${V.fbType === 'ok' ? praise('Muito bem!') : 'Vamos ver juntos!'}</span></div>
       <div>${V.fbMsg}</div>
       ${q.ev != null && !V.curOk ? `<button class="sm-btn mt8" onclick="openEvidence(${q.ev})">📖 Ver a frase no texto</button>` : ''}
     </div>`;
@@ -3322,7 +3411,7 @@ function renderResult() {
   let html = renderTopChips(true, V.unitId ? `openUnit('${V.unitId}')` : 'goHome()');
   html += `<div class="card center">
     ${beaverSVG('celebrate', 105, true)}
-    <h2 class="mt8">${r.recoveryBonus ? 'Grande recuperação! 💪' : (r.stars === 3 ? 'Brilhante! 🌟' : 'Bom trabalho!')}</h2>
+    <h2 class="mt8">${r.recoveryBonus ? praise('Grande recuperação!') + ' 💪' : (r.stars === 3 ? praise('Brilhante!') + ' 🌟' : praise('Bom trabalho!'))}</h2>
     <div class="mt8">${starsHTML(r.stars)}</div>
     <p class="mt8"><b>${r.firstTryOk}/${r.total}</b> certas à primeira (${r.pct}%) • Ganhaste <b>+${r.coinsEarned} 🪙</b>!</p>
     ${r.recoveryBonus ? `<div class="rule good"><p class="t">✨ Persistência recompensada!</p><p>Ao treinares as que falhaste ganhaste +3 moedas e desbloqueaste o jogo de prémio!</p></div>` : ''}
@@ -3381,7 +3470,7 @@ function refreshWriteChecks(secId) {
     touchStreak();
     checkBadges();
     saveState();
-    showToast('Todos os vistos verdes! +8 moedas 🪙🏆');
+    showToast('Todos os vistos verdes' + hiNamePlain() + '! +8 moedas 🪙🏆');
     const coinsChip = document.querySelector('.chip[title="Moedas"]');
     if (coinsChip) coinsChip.textContent = `🪙 ${S.coins}`;
   }
@@ -3470,7 +3559,7 @@ function renderGame() {
       <h2>🧩 Pares Matemáticos</h2>
       <p class="muted">Encontra os 6 pares equivalentes com calma!</p>
       <div class="mem-grid">${g.cards.map(c => `<button class="mem-card ${c.matched ? 'matched' : c.open ? 'open' : ''}" onclick="flipMemCard(${c.id})">${c.open || c.matched ? esc(c.txt) : '?'}</button>`).join('')}</div>
-      ${g.done ? `<div class="fb ok">🎉 Parabéns! Encontraste todos os pares e ganhaste <b>+5 🪙</b>!</div><button class="big green mt12" onclick="goHome()">Voltar ao início</button>` : ''}
+      ${g.done ? `<div class="fb ok">🎉 ${praise('Parabéns!')} Encontraste todos os pares e ganhaste <b>+5 🪙</b>!</div><button class="big green mt12" onclick="goHome()">Voltar ao início</button>` : ''}
     </div>`;
   } else if (V.gameType === 'balloon') {
     const cur = g.queue[g.qIdx];
@@ -3478,7 +3567,7 @@ function renderGame() {
       <h2>🎈 Rebentar Balões</h2>
       ${!g.done ? `<p>Toca no balão equivalente a:</p><div class="math-hl" style="font-size:28px;padding:6px 18px">${esc(cur.prompt)}</div>` : ''}
       <div class="balloon-field">${g.balloons.map(b => `<button class="balloon ${b.popped ? 'popped' : ''}" style="background:${b.color}" onclick="popBalloon(${b.id})">${b.popped ? '💥' : esc(b.ans)}</button>`).join('')}</div>
-      ${g.done ? `<div class="fb ok">🎉 Todos os balões rebentados! Ganhaste <b>+5 🪙</b>!</div><button class="big green mt12" onclick="goHome()">Voltar ao início</button>` : ''}
+      ${g.done ? `<div class="fb ok">🎉 Todos os balões rebentados${hiName()}! Ganhaste <b>+5 🪙</b>!</div><button class="big green mt12" onclick="goHome()">Voltar ao início</button>` : ''}
     </div>`;
   } else if (V.gameType === 'wheel') {
     const slices = [3, 5, 4, 8, 3, 6];
@@ -3499,7 +3588,7 @@ function renderGame() {
         <div class="wheel-ptr">🔻</div>
         <svg class="wheel-svg" viewBox="0 0 250 250" style="transform:rotate(${g.deg}deg)">${paths}<circle cx="125" cy="125" r="20" fill="#4454c7"/></svg>
       </div>
-      ${!g.done ? `<button id="spinBtn" class="big green" onclick="spinWheel()" ${g.spinning ? 'disabled' : ''}>${g.spinning ? 'A girar...' : 'Girar a Roda!'}</button>` : `<div class="fb ok">🎉 Ganhaste <b>+${g.prize} moedas 🪙</b>!</div><button class="big green mt12" onclick="goHome()">Voltar ao início</button>`}
+      ${!g.done ? `<button id="spinBtn" class="big green" onclick="spinWheel()" ${g.spinning ? 'disabled' : ''}>${g.spinning ? 'A girar...' : 'Girar a Roda!'}</button>` : `<div class="fb ok">🎉 Ganhaste <b>+${g.prize} moedas 🪙</b>${hiName()}!</div><button class="big green mt12" onclick="goHome()">Voltar ao início</button>`}
     </div>`;
   }
   return html;
@@ -3641,7 +3730,7 @@ function renderParents() {
   const writings = Object.entries(S.writings).filter(([, w]) => w.text && w.text.trim());
 
   html += `<div class="card">
-    <h2>👨‍👩‍👧 Painel dos Pais</h2>
+    <h2>👨‍👩‍👧 Painel dos Pais${S.studentName ? ' · ' + esc(S.studentName) : ''}</h2>
     <div class="grid2 mt12">
       <div class="shop-item"><b>${totalSess}</b><span class="muted" style="font-size:14px">Sessões</span></div>
       <div class="shop-item"><b>${avgPct}%</b><span class="muted" style="font-size:14px">1.ª tentativa</span></div>
@@ -3688,6 +3777,21 @@ function renderParents() {
   return html;
 }
 
+function chooseMascot(g) {
+  S.mascotGender = g;
+  saveState();
+  applyTheme();
+  render();
+  if (!S.tutDone) setTimeout(showTutorial, 260);
+}
+
+function updateStudentNameOpt(val) {
+  setStudentName(val);
+  const gEl = document.getElementById('herogreet');
+  const m = M();
+  if (gEl) gEl.innerHTML = `Olá${hiName()}! Sou ${m.art} <b>${m.name}</b>. Vamos construir e treinar com calma e sem pressas!`;
+}
+
 function renderWelcomeModal() {
   if (S.mascotGender) return '';
   return `<div class="modal-bg"><div class="modal center">
@@ -3695,10 +3799,158 @@ function renderWelcomeModal() {
     <h2 class="mt8">Olá! Vamos estudar Matemática!</h2>
     <p class="mt8">Escolhe como queres chamar o teu castor companheiro de óculos (podes mudar depois no Guarda-roupa):</p>
     <div class="row mt12">
-      <button class="big" onclick="S.mascotGender='m';saveState();applyTheme();render()">🦫 O Bento (ele)</button>
-      <button class="big green" onclick="S.mascotGender='f';saveState();applyTheme();render()">🦫 A Benta (ela)</button>
+      <button class="big" onclick="chooseMascot('m')">🦫 O Bento (ele)</button>
+      <button class="big green" onclick="chooseMascot('f')">🦫 A Benta (ela)</button>
     </div>
   </div></div>`;
+}
+
+/* ==========================================================
+   16. INTERACTIVE ONBOARDING SPOTLIGHT TOUR
+   ========================================================== */
+function showTutorial() {
+  stopSpeak();
+  if (V.screen !== 'home') goHome();
+  closeTourIfOpen();
+  const m = M();
+  const steps = [
+    {
+      sel: '.card.hero',
+      askName: true,
+      t: `Olá! Eu sou ${m.art} ${m.name}! 🦫`,
+      d: 'Sou o teu castor de óculos para aprender Matemática do 6.º ano! Vou mostrar-te onde está tudo e como funciona — sempre sem pressas e sem temporizador.'
+    },
+    {
+      sel: '.topbar .chips',
+      t: 'A tua barra de progresso',
+      d: 'Aqui em cima vês os teus dias seguidos com escudo, as tuas moedas, as medalhas e o botão 🌙 / ☀️ para mudar entre modo claro e escuro.'
+    },
+    {
+      sel: '#unitsList',
+      t: 'Unidades do manual MX6',
+      d: 'Escolhe uma unidade para ver mini-lições visuais com desenhos e praticar. Em cada pergunta tens "Ver a regra", botão "Ajuda" e podes ouvir tudo em voz alta!'
+    },
+    {
+      sel: '#moreGrid',
+      t: 'Os teus prémios!',
+      d: `Usa as moedas que ganhares a treinar (e a corrigir erros!) para vestir ${m.art} ${m.name} no Guarda-roupa, decorar o Quarto, abrir Cartas de Curiosidades e ganhar Medalhas!`
+    },
+    {
+      sel: '#optDrawer',
+      t: 'Opções de ajuda e som',
+      d: 'Aqui podes escolher voz lenta 🐢, leitura automática das perguntas, ajuda sempre aberta, mudar o teu nome ou rever este tutorial quando quiseres!'
+    }
+  ].filter(st => document.querySelector(st.sel));
+  if (!steps.length) return;
+
+  let i = 0, litEl = null, rafId = 0;
+  document.body.classList.add('tour-open');
+  const root = document.createElement('div');
+  root.id = 'tourroot';
+  root.innerHTML = `<div class="tour-catch" id="tcatch"></div><div class="tour-ring" id="tring"></div><div class="tour-bub" id="tbub" role="dialog" aria-modal="true" aria-live="polite"></div>`;
+  document.body.appendChild(root);
+
+  const ring = document.getElementById('tring');
+  const bub = document.getElementById('tbub');
+
+  const placeRing = () => {
+    if (!litEl) return;
+    const r = litEl.getBoundingClientRect();
+    const p = 8;
+    const left = Math.max(6, r.left - p);
+    const top = Math.max(6, r.top - p);
+    const width = Math.min(window.innerWidth - left - 6, r.width + p * 2);
+    const height = r.height + p * 2;
+    ring.style.left = left + 'px';
+    ring.style.top = top + 'px';
+    ring.style.width = width + 'px';
+    ring.style.height = height + 'px';
+  };
+
+  const saveTourName = () => {
+    const inp = document.getElementById('tname');
+    if (inp) {
+      setStudentName(inp.value);
+      const gEl = document.getElementById('herogreet');
+      if (gEl) gEl.innerHTML = `Olá${hiName()}! Sou ${m.art} <b>${m.name}</b>. Vamos construir e treinar com calma e sem pressas!`;
+      const sn = document.getElementById('sname');
+      if (sn) sn.value = S.studentName;
+    }
+  };
+
+  const cleanup = () => {
+    saveTourName();
+    stopSpeak();
+    cancelAnimationFrame(rafId);
+    window.removeEventListener('scroll', placeRing, true);
+    window.removeEventListener('resize', placeRing);
+    document.removeEventListener('keydown', onKey);
+    document.body.classList.remove('tour-open');
+    root.remove();
+    S.tutDone = true;
+    saveState();
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+  };
+
+  const onKey = e => { if (e.key === 'Escape') cleanup(); };
+  window.addEventListener('scroll', placeRing, true);
+  window.addEventListener('resize', placeRing);
+  document.addEventListener('keydown', onKey);
+  document.getElementById('tcatch').onclick = cleanup;
+
+  const show = () => {
+    stopSpeak();
+    const st = steps[i];
+    const last = i === steps.length - 1;
+    litEl = document.querySelector(st.sel);
+    const greetPrefix = (i === 1 && S.studentName) ? `<b>Prazer em conhecer-te, ${esc(S.studentName)}!</b> ` : '';
+    bub.innerHTML = `
+      <div class="tour-top">
+        <span class="pill" style="margin:0">👆 Passo ${i + 1} de ${steps.length}</span>
+        <button type="button" class="sm-btn" id="tskip" style="padding:4px 10px;font-size:14px">Saltar</button>
+      </div>
+      <div class="tour-body">
+        ${beaverSVG('happy', 64, true)}
+        <div style="flex:1;min-width:0">
+          <div class="tour-title-row">
+            <b style="font-family:var(--font-display);font-size:19px">${st.t}</b>
+            <button type="button" class="sm-btn spk" id="tsp" aria-label="Ouvir">🔊</button>
+          </div>
+          <p style="font-size:16px;line-height:1.45;margin:4px 0 0">${greetPrefix}${st.d}</p>
+          ${st.askName ? `<div class="tour-name"><label for="tname">E tu, como te chamas?</label><input type="text" id="tname" maxlength="24" autocomplete="given-name" placeholder="O teu nome (opcional)" value="${esc(S.studentName)}"></div>` : ''}
+        </div>
+      </div>
+      <div class="tour-nav">
+        ${i ? '<button type="button" class="big sec-btn" id="tpv">← Anterior</button>' : ''}
+        <button type="button" class="big green" id="tnx">${last ? `🚀 Vamos começar${hiName()}!` : 'Seguinte →'}</button>
+      </div>`;
+
+    document.getElementById('tskip').onclick = cleanup;
+    document.getElementById('tsp').onclick = () => speak((st.t + '. ' + (i === 1 && S.studentName ? `Prazer em conhecer-te, ${S.studentName}! ` : '') + st.d).replace(/[🦫🌙☀️🐢]/g, ''));
+    const pv = document.getElementById('tpv');
+    if (pv) pv.onclick = () => { saveTourName(); i--; show(); };
+    const goNext = () => {
+      saveTourName();
+      if (!last) { i++; show(); }
+      else cleanup();
+    };
+    document.getElementById('tnx').onclick = goNext;
+    const tn = document.getElementById('tname');
+    if (tn) tn.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); goNext(); } };
+
+    if (litEl) {
+      const bubH = bub.offsetHeight || 220;
+      const topGap = 12;
+      const availH = Math.max(110, window.innerHeight - bubH - 24);
+      const r0 = litEl.getBoundingClientRect();
+      const padTop = r0.height < availH ? Math.max(topGap, Math.min(64, (availH - r0.height) / 2)) : topGap;
+      const targetY = Math.max(0, r0.top + window.scrollY - padTop);
+      window.scrollTo(0, targetY);
+      placeRing();
+      requestAnimationFrame(placeRing);
+    }
+  };
+  show();
 }
 
 function render() {
@@ -3747,6 +3999,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 
 applyTheme();
 render();
+if (S.mascotGender && !S.tutDone) setTimeout(showTutorial, 350);
 </script>
 </body>
 </html>
