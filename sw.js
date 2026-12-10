@@ -1,8 +1,9 @@
-const VERSION = 'bento-mat6-v9';
+const VERSION = 'bento-mat6-v10';
 const ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
+  './icons/favicon.svg',
   './fonts/baloo2-latin.woff2',
   './fonts/baloo2-latin-ext.woff2',
   './fonts/lexend-latin.woff2',

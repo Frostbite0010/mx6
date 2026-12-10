@@ -4,8 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none';">
-<meta name="theme-color" content="#4454c7">
-<title>Matemática com o Bento — 6.º Ano</title>
+<meta name="theme-color" content="#58cc02">
+<title>6º Ano - Matemática</title>
+<link rel="icon" type="image/svg+xml" href="./icons/favicon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <style>
@@ -1743,7 +1745,7 @@ function applyTheme() {
   else document.documentElement.removeAttribute('data-space');
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', t === 'dark' ? '#131f24' : '#58cc02');
-  document.title = `Matemática ${M().com} — 6.º Ano`;
+  document.title = '6º Ano - Matemática';
 }
 
 function toggleTheme() {
